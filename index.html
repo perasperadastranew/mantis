@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mantis — складная шаветка</title>
+<meta name="claude:search" content="Продуктовый сайт-концепт складной шаветки Mantis. 3D-модель раскрывается, разрезает экран и разбирается на четыре детали по прокрутке. Буквы можно резать курсором или пальцем, модель можно повернуть и раскрыть вручную. Тёмно-оливковый, бумажный и фисташковый цвета.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b2c26">
+<meta name="description" content="Концепт складной шаветки Mantis. Листай: бритва режет экран, раскрывается, разбирается на детали и бреет пену.">
+<link rel="preload" href="fonts/AstraRoundDiag-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/AstraGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="#start" data-go="0" aria-label="Mantis, в начало"><i class="ax"></i>MNTS</a>
+  <nav aria-label="Разделы">
+    <a href="#gesture" data-go="3.42" data-ch="2"><span class="sh">Жест</span></a>
+    <a href="#parts" data-go="7.4" data-ch="4"><span class="sh">Устройство</span></a>
+    <a href="#slice" data-go="13.01" data-ch="6"><span class="sh">Срез</span></a>
+    <a href="#model" data-go="b" data-ch="11"><span class="sh">Модель</span></a>
+  </nav>
+  <button id="snd" aria-pressed="false" aria-label="Звук"><i></i><i></i><i></i><i></i></button>
+  <a class="btn out" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span>Кейс</span></a>
+</header>
+<div id="grain" aria-hidden="true"></div>
+
+<main>
+<section id="start" class="stage a" aria-label="Mantis">
+  <div class="pin">
+    <!-- бумага под разрезом -->
+    <div class="layer paper">
+      <h2 class="say" data-r="2.2 2.55 2.9 3.2"><span class="sl">Один жест,</span><span class="sl">и&nbsp;форма</span><span class="sl">меняется</span></h2>
+    </div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="layer count" aria-hidden="true"><b id="deg">0°</b></div>
+    <!-- тёмный лист, который режет бритва. Нижняя половина создаётся копией -->
+    <div class="layer half" id="up">
+      <p class="lead">Складная шаветка.<br>Форма взята у&nbsp;передней лапы богомола.</p>
+      <a class="btn" href="#gesture" data-go="3.42"><span>Раскрыть</span></a>
+      <h1 class="word" aria-label="Mantis"><span>M</span><span>A</span><span>N</span><span>T</span><span>I</span><span>S</span></h1>
+    </div>
+    <i id="glint" aria-hidden="true"></i>
+
+    <i id="hush" aria-hidden="true"></i>
+    <div class="slot" id="slotA"><canvas id="gl" aria-label="Трёхмерная модель шаветки Mantis" role="img"></canvas></div>
+
+    <div class="layer front">
+      <p class="note n1" data-r="3.3 3.5 4.25 4.45">Компактная форма превращается в&nbsp;выразительный силуэт. Рукоять остаётся на&nbsp;месте, лезвие идёт по&nbsp;дуге.</p>
+
+      <h2 class="head h2a" data-r="5.35 5.6 6.4 6.6"><span class="sl">Бросок</span></h2>
+      <p class="note n2" data-r="5.6 5.85 6.4 6.6">Богомол выбрасывает лапу одним движением. Лезвие выходит так&nbsp;же: по&nbsp;одной дуге, вокруг одной оси.</p>
+
+      <h2 class="head h2b" data-r="6.8 7.1 7.95 8.15"><span class="sl">Разобрана</span></h2>
+      <dl class="parts" data-r="7 7.25 7.9 8.05">
+        <div data-p="Blade"><dt>Лезвие</dt><dd>132,8 × 26,8 × 4,2 мм</dd><dd class="d">Сатинированный металл, гравировка MNTS</dd></div>
+        <div data-p="Bush"><dt class="plain">Втулка</dt><dd>Ø 12,1 × 4,9 мм</dd><dd class="d">Встречает ось с&nbsp;лицевой стороны</dd></div>
+        <div data-p="Body"><dt>Рукоять</dt><dd>137 × 32 × 12,7 мм</dd><dd class="d">Цельный корпус с&nbsp;пазом, куда уходит кромка</dd></div>
+        <div data-p="Axle"><dt>Полая ось</dt><dd>Ø 12,1 × 11,5 мм</dd><dd class="d">Вокруг неё поворачивается лезвие</dd></div>
+      </dl>
+
+      <h2 class="head h2c" data-r="8.35 8.6 9.48 9.66"><span class="sl">В разрезе</span></h2>
+      <p class="note n3" data-r="8.95 9.2 9.48 9.62">Рукоять цельная, внутри узкий паз. В&nbsp;него уходит кромка, когда бритва сложена.</p>
+
+      <p class="cap" data-r="10.25 10.45 10.78 10.98"><span class="sl">Сатин вдоль</span><span class="sl">всей кромки</span></p>
+      <p class="cap" data-r="11.2 11.4 11.75 11.95"><span class="sl">Гравировка</span><span class="sl">у&nbsp;шарнира</span></p>
+      <p class="cap foc" data-r="11.9 12.12 12.28 12.45"><span class="sl">Сквозь ось</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="slice" aria-label="Разрежь надпись">
+  <canvas id="cut" aria-label="Надпись, которую можно разрезать"></canvas>
+  <div class="slot" id="slotS"></div>
+  <p class="sr">Проведи по буквам, и они разрежутся.</p>
+  <div class="bar"><output id="cuts">Курсором или&nbsp;пальцем</output><div class="acts"><button class="btn" id="post"><span>Плакат</span></button><button class="btn dark" id="mend"><span>Собрать</span></button></div></div>
+</section>
+
+<!-- лезвие проходит по строке, срезает слово природы, под ним слово механизма -->
+<section id="nature" class="stage n" aria-label="Природа и механизм">
+  <div class="pin">
+    <div class="pair">
+      <div class="un"><b>Рукоять</b><p><s>У Mantis</s>Широкая, матовая, 137&nbsp;мм</p></div>
+      <div class="ov"><b>Бедро</b><p><s>У богомола</s>Широкое, с&nbsp;шипами</p></div>
+    </div>
+    <div class="pair">
+      <div class="un"><b>Лезвие</b><p><s>У Mantis</s>Тонкое, шлифованное, 132,8&nbsp;мм</p></div>
+      <div class="ov"><b>Голень</b><p><s>У богомола</s>Изогнутая, складывается внутрь</p></div>
+    </div>
+    <div class="pair">
+      <div class="un"><b>Шарнир</b><p><s>У Mantis</s>Круглый, Ø&nbsp;12,1&nbsp;мм</p></div>
+      <div class="ov"><b>Сустав</b><p><s>У богомола</s>Подвижный</p></div>
+    </div>
+    <div class="slot" id="slotN"></div>
+  </div>
+</section>
+
+<!-- пена: лезвие снимает её тремя полосами, под ней слово -->
+<section id="foam" class="stage f" aria-label="Бритьё">
+  <div class="pin">
+    <p class="bare" aria-hidden="true"><b>Гладко</b></p>
+    <p class="note n4">Листай, и&nbsp;бритва снимет пену сама. Или проведи по&nbsp;ней&nbsp;рукой.</p>
+    <div class="slot" id="slotF"></div>
+    <button class="btn dark" id="suds"><span>Намылить снова</span></button>
+  </div>
+</section>
+
+<section id="model" class="stage b" aria-label="Модель">
+  <div class="pin">
+    <div class="film" id="film">
+      <div class="pan" id="p1"><video src="media/clip2.mp4" poster="media/clip2.jpg" muted loop playsinline preload="none" aria-label="Капли сходят с гравировки"></video></div>
+      <div class="pan" id="p2"><video src="media/clip3.mp4" poster="media/clip3.jpg" muted loop playsinline preload="none" aria-label="Поворот и раскрытие"></video></div>
+      <p class="big" data-r="1.3 1.65 2.15 2.4"><span class="sl">Одна ось,</span><span class="sl">две плоскости</span></p>
+      <canvas class="pan" id="f1" width="1280" height="720" role="img" aria-label="Богомол на раскрытом лезвии"></canvas>
+      <canvas class="pan" id="f2" width="1280" height="720" aria-hidden="true"></canvas>
+      <video id="clip" src="media/clip1.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+    </div>
+    <h2 class="head trio" data-r="3.1 3.45 4.1 4.35"><span class="sl">Три угла,</span><span class="sl">одна форма</span></h2>
+    <div class="layer corners" aria-hidden="true"><b>M</b><b>N</b><b>T</b><b>S</b></div>
+    <div class="slot" id="slotB"></div>
+    <div class="ctrl" id="ctrl">
+      <label for="open">Раскрытие</label>
+      <div class="range"><div id="scale" aria-hidden="true"></div><input id="open" type="range" min="0" max="180" value="58"></div>
+      <output id="openv" for="open">58°</output>
+      <fieldset class="hues"><legend>Цвет</legend>
+        <label><input type="radio" name="hue" value="0" checked><i style="--c:#b5c492"></i><span>Фисташка</span></label>
+        <label><input type="radio" name="hue" value="1"><i style="--c:#dcd4c2"></i><span>Кость</span></label>
+        <label><input type="radio" name="hue" value="2"><i style="--c:#8d9389"></i><span>Графит</span></label>
+        <label><input type="radio" name="hue" value="3"><i style="--c:#e07b52"></i><span>Терракота</span></label>
+      </fieldset>
+      <label for="eng">Гравировка</label>
+      <input id="eng" type="text" maxlength="12" placeholder="Твоё имя" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <p id="hint">Потяни модель, чтобы повернуть</p>
+      <button class="btn" id="tilt" hidden><span>Управлять наклоном</span></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="fin" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sh">Смотреть кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
+  <div class="gone" aria-hidden="true"><b>MANTIS</b><b>MANTIS</b></div>
+  <div class="cred">
+    <p>Концепт, ролики и&nbsp;идея формы: Никита&nbsp;Крыщенко</p>
+    <p>Сайт: Perasperadastra</p>
+    <p>Mantis — концепт, в&nbsp;продаже его нет. Размеры сняты с&nbsp;3D-модели.</p>
+    <a href="#start" data-go="0"><span class="sh">Наверх</span></a>
+  </div>
+</footer>
+<dialog id="poster" aria-label="Плакат из твоих срезов">
+  <img alt="Плакат: разрезанная надпись, бритва Mantis и число срезов">
+  <div><button class="btn" id="save"><span>Сохранить</span></button><button class="btn dark" id="shut"><span>Закрыть</span></button></div>
+</dialog>
+<script defer src="three.min.js"></script>
+<script defer src="model.js"></script>
+<script defer src="dust.js"></script>
+<script defer src="bits.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>

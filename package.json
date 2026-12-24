@@ -1,0 +1,9 @@
+{
+  "name": "mantis-landing",
+  "private": true,
+  "scripts": {
+    "three": "esbuild tools/three-entry.js --bundle --minify --format=iife --global-name=THREE --legal-comments=eof --outfile=three.min.js",
+    "start": "npx serve ."
+  },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.188.0" }
+}
