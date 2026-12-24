@@ -147,7 +147,9 @@ footer{overflow:hidden;position:relative;z-index:3;background:var(--deep);color:
 .fin svg{width:.72em;flex:none;fill:none;stroke:currentColor;stroke-width:6;transition:transform .45s var(--soft)}.fin:hover{color:var(--pist)}.fin:hover svg{transform:translate(8%,-8%)}
 .cred{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px;margin-top:40px;color:#b0b5a0}.cred p{max-width:22em}.cred a{color:var(--fg);align-self:start;padding-top:0}
 
-.nogl .slot{background:url(media/clip3.jpg) 65% 45%/auto 62% no-repeat}
+/* без WebGL: кадр растворён в фоне, слово и кнопка остаются видны */
+.nogl .slot{background:url(media/clip3.jpg) 66% 34%/auto 66% no-repeat;mix-blend-mode:lighten;filter:brightness(.98) contrast(1.12);-webkit-mask:radial-gradient(46vh 40vh at 62% 40%,#000 55%,transparent 98%);mask:radial-gradient(46vh 40vh at 62% 40%,#000 55%,transparent 98%)}
+@media(max-width:720px){.nogl .slot{background:url(media/clip3.jpg) 50% 46%/auto 50% no-repeat;-webkit-mask:radial-gradient(48vw 28vh at 50% 48%,#000 55%,transparent 98%);mask:radial-gradient(48vw 28vh at 50% 48%,#000 55%,transparent 98%)}}
 @media(max-width:760px){
 header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo{font-size:18px}
 .lead{top:78px;font-size:18px}.half .btn{top:150px}
