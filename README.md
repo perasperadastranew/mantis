@@ -9,7 +9,6 @@
 - `index.html`, `style.css` — разметка и стили
 - `app.js` — сцены, прокрутка, 3D, звук, резка букв, плакат
 - `bits.js` — частицы надреза. Шесть вариантов: `shards`, `ribbon`, `dust`, `sparks`, `strips`, `hairs`. Выбранный задан в `app.js`, переменная `bitKind`
-- `dust.js` — сборка модели из частиц
 - `model.js` — геометрия бритвы, сжатая `tools/pack-model.py`
 - `three.min.js` — three.js r188, только нужные классы. Пересобрать: `npm i && npm run three`
 - `media/` — ролики и их первые кадры, `fonts/` — Astra Forma

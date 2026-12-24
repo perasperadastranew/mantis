@@ -28,7 +28,7 @@ try { renderer = new T.WebGLRenderer({ canvas: $('#gl'), antialias: true, alpha:
 const scene = new T.Scene(), FOV = 22, DIST = 50 / Math.tan(FOV / 2 * RAD);
 const cam = new T.PerspectiveCamera(FOV, 1, 5, 900); cam.position.z = DIST;
 const kit = {}, razors = [], FAN = 12, ghosts = [];
-let ground, wall, sun, near, dust = null;
+let ground, wall, sun, near;
 
 /* студийный свет: полосы и панели вокруг предмета, их видно в металле */
 function studio() {
@@ -109,7 +109,7 @@ function build(geo) {
   }
   for (let i = 0; i < FAN; i++) { const g = new T.Group(); for (const [f, m] of kit.Blade) g.add(new T.Mesh(f, m)); g.visible = false; razors[0].root.add(g); ghosts.push(g); }
   half3d(); lather();
-  scene.environment = studio(); dust = createDust(T, kit, innerWidth < 760 ? 26000 : 52000); scene.add(dust.mesh); buildSheet();
+  scene.environment = studio(); buildSheet();
   sun = new T.DirectionalLight('#fffdf0', .72); sun.position.set(-70, 110, 190); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.blurSamples = 14; sun.shadow.bias = -.0004;
   Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 100, bottom: -100, near: 20, far: 420 }); scene.add(sun);
@@ -256,8 +256,14 @@ function half3d() { renderer.localClippingEnabled = true; const r = razors[0], m
 const aim3 = (k, obj) => { obj.updateMatrixWorld(true); k.pl.set(new T.Vector3(0, 0, k.sg), 0).applyMatrix4(obj.matrixWorld); k.camL.value.copy(cam.position); obj.worldToLocal(k.camL.value); };
 function section(p, o) { const on = p > 8.5 && p < 10, r = razors[0]; if (on !== lid.on) { lid.on = on; lid.hinge.visible = on; r.parts.Bush.visible = !on; for (const [q, a, b] of lid.swap) q.material = on ? b : a; }
   if (!on) return; const t = step(8.97, 9.4, p) * (1 - step(9.56, 9.8, p)); lid.hinge.rotation.x = -t * 180 * RAD; lid.hinge.position.y = 15 + t * 7; r.root.updateMatrixWorld(true); aim3(lid.back, r.parts.Body); aim3(lid.front, lid.inner);
-  /* вторая бритва проходит вдоль рукояти и открывает её */
-  const k = lin(8.56, 9.0, p), sc = o.s; if (k > 0 && k < 1) { const hw = 50 * W / H; put(razors[1], { x: lerp(-hw - 145 * sc, hw + 150 * sc, k) / hw, y: o.y + 14.5 * sc / 50, s: sc, rx: 0, ry: 0, rz: 180, a: 180, e: 0 }); razors[1].root.position.z = 16 * sc; } }
+  lid.seam = calm ? 0 : lin(8.56, 9.0, p); }
+/* свет пробегает по нижнему шву рукояти от шарнира к концу, и корпус раскрывается */
+let rim = null;
+function seam() { const k = lid.seam || 0; lid.seam = 0; if (k <= 0 || k >= 1) return;
+  if (!rim) { rim = []; const pos = kit.Body[0][0].attributes.position; let lo = 1e9, hi = -1e9; for (let i = 0; i < pos.count; i++) { lo = Math.min(lo, pos.getX(i)); hi = Math.max(hi, pos.getX(i)); } const n = 40, m = new Array(n + 1).fill(1e9); for (let i = 0; i < pos.count; i++) { const q = Math.round((pos.getX(i) - lo) / (hi - lo) * n); m[q] = Math.min(m[q], pos.getY(i)); } for (let q = 0; q <= n; q++) if (m[q] < 1e8) rim.push([lerp(lo, hi, q / n), m[q]]); }
+  const e = lerp(0, 1.25, k), at = t => { const f = clamp(t) * (rim.length - 1), i = Math.min(rim.length - 2, Math.floor(f)), A = rim[i], B = rim[i + 1]; return px(razors[0], 'Body', lerp(A[0], B[0], f - i), lerp(A[1], B[1], f - i), 0); };
+  oc.save(); oc.lineCap = 'round'; for (let j = 0; j < 28; j++) { const t0 = e - .34 * (j + 1) / 28, t1 = e - .34 * j / 28; if (t1 <= 0 || t0 >= 1) continue; const A = at(t0), B = at(t1); oc.strokeStyle = `rgba(255,255,238,${(1 - j / 28) ** 1.6})`; oc.lineWidth = 2.6 * (1 - j / 34); oc.beginPath(); oc.moveTo(A[0], A[1]); oc.lineTo(B[0], B[1]); oc.stroke(); } oc.restore();
+  if (e < 1) { const c = at(e), d = at(e - .02); flare(c[0], c[1], Math.atan2(c[1] - d[1], c[0] - d[0]), Math.min(1, e / .08) * Math.min(1, (1 - e) / .06), H * .12); } }
 
 /* ---------- пена ----------
    Плоскость позади бритвы. Толщина пены считается в шейдере: полосы за кромкой чистые, по краям и перед кромкой валик */
@@ -470,18 +476,20 @@ function tick(now) {
   if (razors.length && (inA || inB || inN || inS || inF)) {
     razors[1].root.visible = razors[2].root.visible = false;
     let o; froth.visible = false; if (!inA) { slit(9); section(0); quiet = 0; }
-    if (inA) { o = pose(KA, Math.max(0, a)); const z = 1 - Math.pow(1 - clamp(intro * 1.7), 4), v = clamp(intro * 1.55 - .42), spring = 1 + Math.pow(2, -9 * v) * -Math.cos(v * 15), i = 1 - step(.2, .6, a); if (intro < 1 && a < .6 && !dust) { o.a = lerp(o.a, Math.max(0, lerp(0, o.a, v ? spring : 0)), i); o.rz += (1 - z) * -34 * i; o.y -= (1 - z) * .5 * i; o.ry += (1 - z) * -330 * i; }
+    if (inA) { o = pose(KA, Math.max(0, a)); if (intro < 1 && a < .6) { /* появление: взлетает снизу сложенной, чуть проскакивает место, оседает и раскрывается с пружиной */
+        const i = 1 - step(.2, .6, a), t = clamp(intro / .62), q = t - 1, z = 1 + 2.1 * q * q * q + 1.1 * q * q, v = clamp((intro - .3) / .7), open = v ? 1 - Math.pow(2, -9 * v) * Math.cos(v * 13) : 0;
+        o.y -= (1 - z) * 2.5 * i; o.x -= (1 - z) * .16 * i; o.rz -= (1 - z) * 74 * i; o.ry -= (1 - Math.min(1, z)) * 150 * i; o.a = lerp(o.a, Math.max(0, o.a * open), i); }
       const w = (1 - step(.35, .85, a)) + step(6.8, 7.2, a) * (1 - step(9.7 + S, 10 + S, a)); o.rx += vel * 60 * w; o.ry += mx * 9 * w; o.a += mx * 13 * (1 - step(.25, .7, a)); o.rx += my * 7 * w; o.er += mx * 26;
       strike(o, a); if (!tall) o.y += .38 * step(.3, .56, a) * (1 - step(.58, .7, a)); /* на подлёте проходит выше слова */ if (a > .2 && a < 3) o.z += 24 * cutS() * (step(.2, .7, a) - step(1, 1.07, a) + step(2.2, 2.32, a) * (1 - step(2.42, 2.9, a))); /* висит над экраном, втыкается, проходит, выходит */
-      put(razors[0], o); burst(a, o.a); wipe(); shavings(a); drawA(a, o); hud(razors[0], o, step(0, .12, a) * (1 - step(.28, .42, a))); silence(a); if (sheet) slit(a); gather(razors[0], a); section(a, o); }
-    else if (inS || inF) { burst(0, 0); if (dust) dust.mesh.visible = false; o = inS ? knife() : shave(f); o.er += mx * 26; put(razors[0], o); wipe(); }
-    else if (inN) { burst(0, 0); if (dust) dust.mesh.visible = false; o = rowPose(n); o.er += mx * 26; put(razors[0], o); wipe(); }
-    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = tall ? .52 : .46, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
+      put(razors[0], o); burst(a, o.a); wipe(); shavings(a); drawA(a, o); hud(razors[0], o, step(0, .12, a) * (1 - step(.28, .42, a))); silence(a); if (sheet) slit(a); section(a, o); seam(); }
+    else if (inS || inF) { burst(0, 0); o = inS ? knife() : shave(f); o.er += mx * 26; put(razors[0], o); wipe(); }
+    else if (inN) { burst(0, 0); o = rowPose(n); o.er += mx * 26; put(razors[0], o); wipe(); }
+    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = tall ? .52 : .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
       if (f > 0) { o.a = lerp(o.a, handA + (180 - handA) * 0, f); const sway = f; o.ry += yaw * sway; o.rx = clamp(o.rx + pitch * sway, -80, 80); if (!tall) o.s *= lerp(1, .94, f); o.rz = lerp(o.rz, 90 - o.a / 2, f); o.y = lerp(o.y, (tall ? -.14 : -.3) + clamp((o.a - 60) / 120) * (tall ? .22 : .42), f); }
       /* три угла: две соседние бритвы вылетают следом за первой и уходят в стороны */
-      if (fade < 1 && b > 2.35) for (const j of [-1, 1]) { const q = { ...o }; q.x += j * sp * (1 + fade * 3); q.y += j * (tall ? .22 : .3) + j * fade * 1.6; const w = step(3.1 + (j + 1) * .2, 3.7 + (j + 1) * .22, b), late = 1 - step(2.5 + (j + 1) * .1, 3.4 + (j + 1) * .12, b); q.a = j < 0 ? 5 : lerp(12, 86, w); q.ry += j * 6 + late * 300 * j; q.y -= late * .9; q.rz += j < 0 ? 0 : -14 * w; put(razors[j < 0 ? 1 : 2], q); }
+      if (fade < 1 && b > 2.35) for (const j of [-1, 1]) { const q = { ...o }; q.x += j * sp * (1 + fade * 3); q.y += j * (tall || j < 0 ? .2 : .3) + j * fade * 1.6; q.z = (q.z || 0) - j * 34 * q.s; /* соседи лежат на разной глубине и не пересекаются */ const w = step(3.1 + (j + 1) * .2, 3.7 + (j + 1) * .22, b), late = 1 - step(2.5 + (j + 1) * .1, 3.4 + (j + 1) * .12, b); q.a = j < 0 ? 5 : lerp(12, 86, w); q.ry += j * 6 + late * 300 * j; q.y -= late * .9; q.rz += j < 0 ? 0 : -14 * w; put(razors[j < 0 ? 1 : 2], q); }
       o.er += mx * 26; const back = step(5.9, 6.2, b); if (back) { o.a = lerp(o.a, 0, back); o.ry = lerp(o.ry, 0, back); o.rx = lerp(o.rx, 0, back); } if (near1 > .001) { /* крупный план лезвия, пока набирают имя */ const q = near1 * near1 * (3 - 2 * near1), hw = 50 * W / H, sc = tall ? hw / 40 : Math.min(1.25, hw * 1.72 / 125), T1 = { s: sc, rz: -168, a: 180, rx: -8, ry: mx * 14 }; o.s = lerp(o.s, T1.s, q); o.a = lerp(o.a, T1.a, q); o.rz = lerp(o.rz, T1.rz, q); o.rx = lerp(o.rx, T1.rx, q); o.ry = lerp(((o.ry + 180) % 360 + 360) % 360 - 180, T1.ry, q); const an = (o.rz + o.a) * RAD; o.x = lerp(o.x, -Math.cos(an) * 80 * sc / hw, q); o.y = lerp(o.y, (tall ? .44 : .2) - Math.sin(an) * 80 * sc / 50, q); }
-      put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (dust) dust.mesh.visible = false; if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
+      put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
     scene.environmentRotation.set(0, o.er * RAD * .5, o.er * RAD * .25); scene.environmentIntensity = .84 * (1 - quiet * .72); sun.intensity = .72 * (1 - quiet * .8);
     { WATER.wG.value = inA ? step(8.05 + S, 8.5 + S, a) * (1 - step(9.95 + S, 10.3 + S, a)) : 0; /* тень падает на экране вправо-вниз, как бы ни лежало лезвие */ if (WATER.wG.value) { const e = razors[0].parts.Blade.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), X = -.32, Y = .42; WATER.wL.value.set((e[0] * X + e[1] * Y) / q / WBOX[2], (e[4] * X + e[5] * Y) / q / WBOX[3]); } }
     ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN || (inA && a >= HIT1[0] && a <= HIT2[1]); /* во время ударов тоже: спрятанная часть лезвия не просвечивает в щелях */ ground.position.z = inN ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
@@ -542,10 +550,7 @@ if (matchMedia('(pointer:coarse)').matches && !calm) { let g0 = null, b0 = 0, sh
 function gone(px, py) { const [u, d] = $$('.gone b'), w = u.offsetWidth, h = u.offsetHeight, a = (px - .5) * -34 - 8, mid = h * (.35 + py * .3), dy = Math.tan(a * RAD) * w / 2, s = w * .012; u.style.clipPath = `polygon(-9% -50%,109% -50%,109% ${mid - dy}px,-9% ${mid + dy}px)`; d.style.clipPath = `polygon(-9% ${mid + dy}px,109% ${mid - dy}px,109% 150%,-9% 150%)`; u.style.transform = `translate(${-s}px,${-s * .3}px)`; d.style.transform = `translate(${s}px,${s * .3}px)`; }
 $('footer').addEventListener('pointermove', e => { const r = $('.gone').getBoundingClientRect(); gone(clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)); }, { passive: true });
 
-/* ---------- сборка из частиц при загрузке ---------- */
 let folded = false;
-function gather(r, a) { if (!dust) return; const k = a > .5 ? 1 : lin(0, .86, intro), gone = step(.8, 1, a > .5 ? 1 : intro), on = gone < 1; dust.mesh.visible = on; r.root.visible = r.root.visible && (gone > 0 || !on); if (!on) return;
-  r.root.updateMatrixWorld(true); const u = dust.uni; u.R.value[0].copy(r.root.matrixWorld); u.R.value[1].copy(r.parts.Blade.matrixWorld); u.k.value = k; u.thin.value = 1 - gone; u.unit.value = r.root.scale.x * (tall ? 1 : .78); }
 
 /* ---------- капли на лезвии, видны на крупном плане ----------
    Несколько крупных, немного средних и россыпь мелочи возле них. Контур у каждой свой, чуть вытянут вниз */
