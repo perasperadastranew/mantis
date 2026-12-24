@@ -45,6 +45,8 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 const TINT = { uA: { value: new T.Vector3(1, 1, 1) }, uB: { value: new T.Vector3(1, 1, 1) }, mA: { value: new T.Vector3(1, 1, 1) }, mB: { value: new T.Vector3(1, 1, 1) }, uS: { value: 999 } };
 /* гравировка: надпись из поля печатается в текстуру и врезается в грань лезвия прямо в шейдере. eF — докуда дошёл луч, мм */
 const EBOX = [50, -6.2, 64, 16], engCv = document.createElement('canvas'); engCv.width = 1024; engCv.height = 256; const ENG = { eT: { value: new T.CanvasTexture(engCv) }, eF: { value: 0 }, eH: { value: 0 } }; let name = '', engEnd = 0; const ENGM = { value: new T.Matrix4() };
+/* вода: карта высот в мм с наклонами. Капля не рисуется поверх, а меняет сам металл под собой */
+const WBOX = [6, -14, 116, 28], WATER = { wT: { value: null }, wG: { value: 0 }, wL: { value: new T.Vector2() } };
 const finish = (m, kind) => { m.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao;varying float vAo;varying vec3 vMm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMm=position;vAo=ao;');
   let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE);
@@ -53,20 +55,31 @@ float px=length(fwidth(vMm)),fg=clamp(1.-px*2.2,0.,1.);float big=n3(vMm*.16),mid
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {float e=.12;vec3 q=vMm*3.1;float a0=n3(q);vec3 g=vec3(n3(q+vec3(e,0,0))-a0,n3(q+vec3(0,e,0))-a0,n3(q+vec3(0,0,e))-a0)/e;normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*.085*fg);}`);
   if (kind === 'satin') f = f.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-float fw=clamp(1.-fwidth(vMm.y)*3.,0.,1.);/* на обухе штрихов нет, только на плоскостях */ fw*=smoothstep(.45,.8,abs(normalize(cross(dFdx(vMm),dFdy(vMm))).z));float br=n3(vec3(vMm.xy*vec2(.05,10.),0.))*.45+n3(vec3(vMm.xy*vec2(.11,25.),3.))*.55;roughnessFactor+=(br-.5)*.2*fw;diffuseColor.rgb*=1.+(br-.5)*.08*fw;`)
+vec4 wd=vec4(0.);float wM=0.,wS=0.;vec2 sP=vMm.xy;if(wG>.01&&vMm.z>0.){vec2 wu=(vMm.xy-vec2(6.,-14.))/vec2(116.,28.);wd=texture2D(wT,wu);float wh=wd.z-(1.-wG)*1.1;wM=smoothstep(.015,.1,wh);sP+=wd.xy*max(wh,0.)*.55;wS=texture2D(wT,wu+wL).w*smoothstep(.55,1.,wG)*(1.-wM);}
+float fw=clamp(1.-fwidth(vMm.y)*3.,0.,1.);/* на обухе штрихов нет, только на плоскостях */ fw*=smoothstep(.45,.8,abs(normalize(cross(dFdx(vMm),dFdy(vMm))).z));float br=n3(vec3(sP*vec2(.05,10.),0.))*.45+n3(vec3(sP*vec2(.11,25.),3.))*.55;roughnessFactor+=(br-.5)*.2*fw;diffuseColor.rgb*=1.+(br-.5)*.08*fw;`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{float gy=(n3(vec3(vMm.xy*vec2(.05,10.)+vec2(0.,.2),0.))-n3(vec3(vMm.xy*vec2(.05,10.),0.)))/.2;normal=normalize(normal-(viewMatrix*vec4(0.,gy,0.,0.)).xyz*.03*fw);}`);
+{float gy=(n3(vec3(sP*vec2(.05,10.)+vec2(0.,.2),0.))-n3(vec3(sP*vec2(.05,10.),0.)))/.2;normal=normalize(normal-(viewMatrix*vec4(0.,gy,0.,0.)).xyz*.03*fw);}`);
   /* затенение приглушает и рассеянный свет, и отражения; в глубине паза оно теплее */
   f = f.replace('#include <aomap_fragment>', `#include <aomap_fragment>
 float oc=pow(clamp(vAo,0.,1.),1.35);vec3 ot=mix(vec3(.05,.065,.02),vec3(1.),oc);reflectedLight.directDiffuse*=mix(vec3(1.),ot,.75);reflectedLight.indirectDiffuse*=ot;reflectedLight.directSpecular*=oc;reflectedLight.indirectSpecular*=oc*oc;`);
   const pom = kind.startsWith('pom'); if (pom || kind === 'satin') { Object.assign(s.uniforms, TINT); f = f.replace('#include <common>', '#include <common>\nuniform vec3 uA,uB,mA,mB;uniform float uS;').replace('#include <color_fragment>', `#include <color_fragment>
 float sw=vMm.x+vMm.y*.5;diffuseColor.rgb*=mix(${pom ? 'uB,uA' : 'mB,mA'},smoothstep(uS-.6,uS+.6,sw));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,1.,.86)*exp(-pow((sw-uS)/1.6,2.))*.9;'); }
   if (kind === 'satin') { Object.assign(s.uniforms, ENG); const B = EBOX.map(q => q.toFixed(2)); f = f.replace('#include <common>', `#include <common>
-uniform sampler2D eT;uniform float eF,eH;float eng(vec3 m){vec2 p=m.xy,u=(p-vec2(${B[0]},${B[1]}))/vec2(${B[2]},${B[3]});return u.x<0.||u.x>1.||u.y<0.||u.y>1.||m.z<0.?0.:texture2D(eT,u).a*smoothstep(eF,eF-.5,p.x);}`)
+uniform sampler2D eT,wT;uniform float eF,eH,wG;uniform vec2 wL;float eng(vec3 m){vec2 p=m.xy,u=(p-vec2(${B[0]},${B[1]}))/vec2(${B[2]},${B[3]});return u.x<0.||u.x>1.||u.y<0.||u.y>1.||m.z<0.?0.:texture2D(eT,u).a*smoothstep(eF,eF-.5,p.x);}`)
     .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 float eg=eng(vMm);diffuseColor.rgb*=1.-eg*.93;metalnessFactor*=1.-eg*.75;roughnessFactor=mix(roughnessFactor,.62,eg);totalEmissiveRadiance+=vec3(1.,.62,.22)*eg*smoothstep(7.,0.,eF-vMm.x)*eH*3.;`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{vec3 q=vMm,wx=vec3(.14,0.,0.),wy=vec3(0.,.14,0.);vec3 g=vec3(eng(q+wx)-eng(q-wx),eng(q+wy)-eng(q-wy),0.);normal=normalize(normal+(viewMatrix*vec4(mat3(eM)*g,0.)).xyz*.55);}`).replace('#include <common>', '#include <common>\nuniform mat4 eM;'); s.uniforms.eM = ENGM; }
+{vec3 q=vMm,wx=vec3(.14,0.,0.),wy=vec3(0.,.14,0.);vec3 g=vec3(eng(q+wx)-eng(q-wx),eng(q+wy)-eng(q-wy),0.);normal=normalize(normal+(viewMatrix*vec4(mat3(eM)*g,0.)).xyz*.55);}`).replace('#include <common>', '#include <common>\nuniform mat4 eM;'); s.uniforms.eM = ENGM; Object.assign(s.uniforms, WATER);
+    f = f.replace('#include <opaque_fragment>', `
+/* тень от капли и собранный ею свет на металле рядом */
+outgoingLight*=1.-wS*.5;
+if(wM>.001){vec3 wn=normalize((viewMatrix*vec4(mat3(eM)*vec3(-wd.xy,1.),0.)).xyz);float wl=length(wn.xy);vec2 wv=wn.xy/max(wl,1e-3);float wt=dot(wn.xy,vec2(-.5,.866)),wa=dot(wv,vec2(-.5,.866));
+ vec3 c=outgoingLight*min(1.,1.15/max(max(outgoingLight.r,outgoingLight.g),max(outgoingLight.b,1e-3)))*clamp(.86-wt*1.5,.16,1.7);                         /* сверху темнее, снизу свет собран */
+ c*=1.-.62*smoothstep(.62,.93,wl)*smoothstep(-.9,.5,wa);                   /* тёмный край там, где вода крутая */
+ c+=vec3(1.,1.,.94)*smoothstep(.72,.95,wa)*smoothstep(.5,.6,wl)*smoothstep(.86,.76,wl)*.95; /* блик дугой вдоль края */
+ c+=vec3(.9,1.,.75)*smoothstep(.6,.97,-wa)*smoothstep(.8,.9,wl)*.35;     /* тонкий отсвет снизу */
+ outgoingLight=mix(outgoingLight,c,wM);}
+#include <opaque_fragment>`); }
   /* срез рукояти: сквозь него видны изнанки стенок, их закрашиваем плоско и штрихуем по плоскости среза */
   if (kind === 'pomcut') { s.uniforms.camL = m.userData.camL; f = f.replace('#include <common>', '#include <common>\nuniform vec3 camL;').replace('#include <dithering_fragment>', `#include <dithering_fragment>
 if(!gl_FrontFacing){vec3 d=vMm-camL;vec3 q=camL-d*(camL.z/d.z);float w=(q.x+q.y)/2.6,aa=fwidth(w);float ln=1.-smoothstep(.09,.09+aa*1.5,abs(fract(w)-.5));gl_FragColor=vec4(mix(vec3(.875,.9,.8),vec3(.3,.33,.25),ln),1.);}`); }
@@ -96,7 +109,7 @@ function build(geo) {
   }
   for (let i = 0; i < FAN; i++) { const g = new T.Group(); for (const [f, m] of kit.Blade) g.add(new T.Mesh(f, m)); g.visible = false; razors[0].root.add(g); ghosts.push(g); }
   half3d(); lather();
-  scene.environment = studio(); dust = createDust(T, kit, innerWidth < 760 ? 26000 : 52000); scene.add(dust.mesh); wet(); buildSheet();
+  scene.environment = studio(); dust = createDust(T, kit, innerWidth < 760 ? 26000 : 52000); scene.add(dust.mesh); buildSheet();
   sun = new T.DirectionalLight('#fffdf0', .72); sun.position.set(-70, 110, 190); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.blurSamples = 14; sun.shadow.bias = -.0004;
   Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 100, bottom: -100, near: 20, far: 420 }); scene.add(sun);
@@ -115,12 +128,13 @@ const cutB = () => tall ? 14 : -78, cutS = () => tall ? .36 : .52 * Math.max(.75
 /* где стоит шарнир, если кромка лежит ровно на линии разреза под углом deg, а razor сдвинут вдоль неё на u */
 /* бритва воткнута в экран поперёк разреза: точка DEEP на лезвии лежит в плоскости фона, носик за ним, рукоять торчит на зрителя.
    Кромка смотрит туда, куда бритву тянут; rake — завал кисти, PITCH — насколько она смотрит на зрителя, LEAD — от оси лезвия до кромки */
-const DEEP = 84, FACE = .45, PITCH = 38, GRIP = 163, LEAD = 13.6;
+const DEEP = 84, FACE = .45, PITCH = 38, GRIP = 163, LEAD = 13.6, ROLL = 6.5; /* ROLL доворачивает грань, чтобы её низ лёг вдоль разреза */
 /* оба разреза идут по пустому фону между кнопкой и словом MANTIS, wordY — высота их перекрестья в долях экрана от центра */
 let wordY = -30, clear = -16; /* clear — верх букв: ниже лист не сдвигается */
 const stab = (u, deg, s, y0 = 0, rake = -15, back = false) => { const c = Math.cos(deg * RAD), n = Math.sin(deg * RAD), X = new T.Vector3(1, 0, 0), turn = (back ? deg - 90 - rake : deg + 90 + rake) - GRIP, q = new T.Quaternion(), qz = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), turn * RAD);
   /* обратный ход: бритва перевёрнута вокруг оси лезвия, кромка смотрит вправо, рукоять остаётся сверху */
-  if (back) qz.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(Math.cos(GRIP * RAD), Math.sin(GRIP * RAD), 0), Math.PI));
+  const ax = new T.Vector3(Math.cos(GRIP * RAD), Math.sin(GRIP * RAD), 0);
+  if (back) qz.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(Math.cos(GRIP * RAD), Math.sin(GRIP * RAD), 0), Math.PI)); qz.multiply(new T.Quaternion().setFromAxisAngle(ax, (back ? ROLL : -ROLL) * RAD));
   /* наклон на зрителя — поворот вокруг самой линии разреза, поэтому место входа всегда лежит на ней */
   q.setFromAxisAngle(new T.Vector3(c, n, 0), PITCH * RAD); if (X.applyQuaternion(qz).applyQuaternion(q).z < 0) q.setFromAxisAngle(new T.Vector3(c, n, 0), -PITCH * RAD); q.multiply(qz);
   const e = new T.Euler().setFromQuaternion(q, 'ZXY'), v = new T.Vector3(Math.cos(GRIP * RAD) * DEEP * s, Math.sin(GRIP * RAD) * DEEP * s, FACE * s).applyQuaternion(q), near360 = (v, t) => v + Math.round((t - v) / 360) * 360;
@@ -328,17 +342,19 @@ const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; 
    Четыре копии, по одной на четверть: каждая рисует только свою сторону разрезов */
 let sheet = null;
 const SHEET = `uniform vec4 c0,c1;uniform vec2 on,ex;uniform float mm,held,sc;
-/* разрез прямой: сомкнут вокруг бритвы и чуть расходится там, где она уже прошла */
-float gap(vec4 c,float o,float e,float s,float side){return side<0.?0.:o*(2.3*sc*smoothstep(0.,24.*sc,c.z-s)+1.1*mm*smoothstep(0.,70.,c.z+e-held-s));}`;
+/* под лезвием лист сомкнут, поэтому низ ножа и разрез лежат на одной прямой. Щель начинается от угла обуха и плавно расходится */
+float gap(vec4 c,float o,float e,float s,float side){if(side<0.)return 0.;float d=c.z-s;return o*(.42*smoothstep(15.*sc,24.*sc,d)+1.75*mm*smoothstep(0.,1.,clamp((d+e-21.*sc)/62.,0.,1.)));}`;
 function buildSheet() { const cvs = document.createElement('canvas'), tex = new T.CanvasTexture(cvs); tex.generateMipmaps = false; tex.minFilter = T.LinearFilter;
   const U0 = { c0: { value: new T.Vector4() }, c1: { value: new T.Vector4() }, on: { value: new T.Vector2() }, ex: { value: new T.Vector2() }, mm: { value: 1 }, held: { value: 100 }, soft: { value: 5 }, sc: { value: .5 }, map: { value: tex }, hw: { value: 80 }, cy: { value: 0 }, dim: { value: 0 }, };
   const geo = new T.PlaneGeometry(2, 2, 200, 180), quads = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(side => { const m = new T.Mesh(geo, new T.ShaderMaterial({ side: 2, alphaToCoverage: true, toneMapped: false, uniforms: { ...U0, sd: { value: new T.Vector2(...side) } },
     vertexShader: SHEET + `uniform float soft;
 /* кромка отжимает только край разреза, слово и строки не сдвигаются */ float near(float y){return smoothstep(soft+.3,soft+3.2,y);}
 uniform vec2 sd;uniform float hw,cy;varying vec2 q,u;varying vec4 ds;
-void main(){q=position.xy*vec2(hw,50.)*1.03;u=position.xy*.515+.5;vec2 D0=vec2(-c0.y,c0.x)*sd.x,D1=vec2(-c1.y,c1.x)*sd.y;vec2 w=q-vec2(0.,cy);ds=vec4(dot(w,D0),dot(w,c0.xy),dot(w,D1),dot(w,c1.xy));vec2 P=q+D0*gap(c0,on.x,ex.x,ds.y,sd.x)*near(q.y)+D1*gap(c1,on.y,ex.y,ds.w,-sd.y)*near(q.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(P,-.12*near(q.y),1.) /* отжатый край ложится под слово */;}`,
+void main(){q=position.xy*vec2(hw,50.)*1.03;u=position.xy*.515+.5;vec2 D0=vec2(-c0.y,c0.x)*sd.x,D1=vec2(-c1.y,c1.x)*sd.y;vec2 w=q-vec2(0.,cy);float nr=near(q.y);ds.xy=vec2(dot(w,D0),dot(w,c0.xy));vec2 P=q+D0*gap(c0,on.x,ex.x,ds.y,sd.x)*nr;
+/* второй разрез идёт по листу, который уже сдвинут первым: линия остаётся под ножом и на верхнем, и на нижнем куске */
+w=P-vec2(0.,cy);ds.zw=vec2(dot(w,D1),dot(w,c1.xy));P+=D1*gap(c1,on.y,ex.y,ds.w,-sd.y)*nr;gl_Position=projectionMatrix*modelViewMatrix*vec4(P,-.12*near(q.y),1.) /* отжатый край ложится под слово */;}`,
     fragmentShader: `uniform vec4 c0,c1;uniform vec2 on;uniform float mm;uniform sampler2D map;uniform vec2 sd;uniform float dim;varying vec2 q,u;varying vec4 ds;
-void main(){if((on.x<=0.&&sd.x<0.)||(on.y<=0.&&sd.y<0.))discard;float al=1.;if(on.x>0.&&ds.y<c0.z+2.4)al=min(al,clamp(.5+(ds.x+.05)/fwidth(ds.x),0.,1.));if(on.y>0.&&ds.w<c1.z+2.4)al=min(al,clamp(.5+(ds.z+.05)/fwidth(ds.z),0.,1.));if(al<=.02)discard;
+void main(){if((on.x<=0.&&sd.x<0.)||(on.y<=0.&&sd.y<0.))discard;float al=1.;if(on.x>0.&&ds.y<c0.z+5.4)al=min(al,clamp(.5+(ds.x+.05)/fwidth(ds.x),0.,1.));if(on.y>0.&&ds.w<c1.z+5.4)al=min(al,clamp(.5+(ds.z+.05)/fwidth(ds.z),0.,1.));if(al<=.02)discard;
  vec3 c=gl_FrontFacing?texture2D(map,u).rgb:vec3(.83,.845,.77);
  /* тонкая тень по губам разреза, иначе щель теряется на светлых буквах */
  float e0=on.x*smoothstep(0.,4.,c0.z-ds.y)*(1.-smoothstep(.0,.5*mm,ds.x)),e1=on.y*smoothstep(0.,4.,c1.z-ds.w)*(1.-smoothstep(.0,.5*mm,ds.z));c*=1.-.72*max(e0,e1);
@@ -353,7 +369,7 @@ function paintSheet() { /* переносим первый экран на ли�
   const p = $('.lead', up), cs = getComputedStyle(p), lh = parseFloat(cs.lineHeight); g.fillStyle = '#eef0e4'; g.font = `400 ${cs.fontSize} Astra,Arial`; g.letterSpacing = cs.letterSpacing; leadLines.forEach((t, i) => mid(t, p.offsetLeft, p.offsetTop + i * lh, lh));
   const b = $('.btn', up), bs = getComputedStyle(b); g.fillStyle = accent; g.beginPath(); g.roundRect(b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight, b.offsetHeight / 2); g.fill(); g.fillStyle = INK; g.font = `500 ${bs.fontSize} Astra,Arial`; g.letterSpacing = bs.letterSpacing; g.textAlign = 'center'; mid(b.textContent.trim(), b.offsetLeft + b.offsetWidth / 2, b.offsetTop, b.offsetHeight - 1); g.textAlign = 'left'; g.letterSpacing = '0px'; tex.needsUpdate = true; }
 const SWAP = .6; /* до этой отметки первый экран — обычная вёрстка, дальше лист */
-function slit(p) { const on = p >= SWAP && p < 2.95; sheets[0].e.style.visibility = p < SWAP ? 'visible' : 'hidden'; const solid = p >= HIT1[0] && p <= HIT2[1]; /* вне ударов бритва всегда перед фоном и нигде его не касается */ for (const { m } of sheet.quads) { m.visible = on; m.renderOrder = -5; m.material.depthWrite = solid; } if (!on) return;
+function slit(p) { const on = p >= SWAP && p < 2.95; sheets[0].e.style.visibility = p < SWAP ? 'visible' : 'hidden'; const solid = p >= HIT1[0] && p <= HIT2[1]; /* вне ударов бритва всегда перед фоном и нигде его не касается */ for (const { m } of sheet.quads) { m.visible = on; m.renderOrder = -6; m.material.depthWrite = solid; } if (!on) return;
   const u = sheet.u, k1 = lin(...HIT1, p), k2 = lin(...HIT2, p), rad = d => [Math.cos(d * RAD), Math.sin(d * RAD)], tipOf = (deg, t) => { const [a, b] = U(deg); return lerp(a, b, t) + lead(deg); }, t1 = tipOf(CUT1, k1), t2 = tipOf(CUT2, k2) , mm = tall ? .62 : 1, sc = cutS();
   u.c0.value.set(...rad(CUT1), t1, 0); u.c1.value.set(...rad(CUT2), t2, 0); u.on.value.set(Math.min(1, k1 / .09), Math.min(1, k2 / .09)); u.ex.value.set(Math.max(0, p - HIT1[1]) * 420, Math.max(0, p - HIT2[1]) * 420); u.c0.value.z += step(HIT1[1], HIT1[1] + .06, p) * 14; u.c1.value.z += step(HIT2[1], HIT2[1] + .06, p) * 14; u.sc.value = sc; u.mm.value = mm; u.held.value = 27 * sc; u.hw.value = 50 * W / H; u.cy.value = wordY; u.soft.value = clear; u.dim.value = quiet * .72;
   
@@ -467,8 +483,8 @@ function tick(now) {
       o.er += mx * 26; const back = step(5.9, 6.2, b); if (back) { o.a = lerp(o.a, 0, back); o.ry = lerp(o.ry, 0, back); o.rx = lerp(o.rx, 0, back); } if (near1 > .001) { /* крупный план лезвия, пока набирают имя */ const q = near1 * near1 * (3 - 2 * near1), hw = 50 * W / H, sc = tall ? hw / 40 : Math.min(1.25, hw * 1.72 / 125), T1 = { s: sc, rz: -168, a: 180, rx: -8, ry: mx * 14 }; o.s = lerp(o.s, T1.s, q); o.a = lerp(o.a, T1.a, q); o.rz = lerp(o.rz, T1.rz, q); o.rx = lerp(o.rx, T1.rx, q); o.ry = lerp(((o.ry + 180) % 360 + 360) % 360 - 180, T1.ry, q); const an = (o.rz + o.a) * RAD; o.x = lerp(o.x, -Math.cos(an) * 80 * sc / hw, q); o.y = lerp(o.y, (tall ? .44 : .2) - Math.sin(an) * 80 * sc / 50, q); }
       put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (dust) dust.mesh.visible = false; if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
     scene.environmentRotation.set(0, o.er * RAD * .5, o.er * RAD * .25); scene.environmentIntensity = .84 * (1 - quiet * .72); sun.intensity = .72 * (1 - quiet * .8);
-    if (drops) { const g = inA ? step(8.05 + S, 8.5 + S, a) * (1 - step(9.95 + S, 10.3 + S, a)) : 0; drops.visible = g > .01; drops.material.uniforms.grow.value = g; }
-    ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN; ground.position.z = inN ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
+    { WATER.wG.value = inA ? step(8.05 + S, 8.5 + S, a) * (1 - step(9.95 + S, 10.3 + S, a)) : 0; /* тень падает на экране вправо-вниз, как бы ни лежало лезвие */ if (WATER.wG.value) { const e = razors[0].parts.Blade.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), X = -.32, Y = .42; WATER.wL.value.set((e[0] * X + e[1] * Y) / q / WBOX[2], (e[4] * X + e[5] * Y) / q / WBOX[3]); } }
+    ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN || (inA && a >= HIT1[0] && a <= HIT2[1]); /* во время ударов тоже: спрятанная часть лезвия не просвечивает в щелях */ ground.position.z = inN ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
     renderer.render(scene, cam);
   }
   drawn = true; pa = a; pb = b;
@@ -531,15 +547,23 @@ let folded = false;
 function gather(r, a) { if (!dust) return; const k = a > .5 ? 1 : lin(0, .86, intro), gone = step(.8, 1, a > .5 ? 1 : intro), on = gone < 1; dust.mesh.visible = on; r.root.visible = r.root.visible && (gone > 0 || !on); if (!on) return;
   r.root.updateMatrixWorld(true); const u = dust.uni; u.R.value[0].copy(r.root.matrixWorld); u.R.value[1].copy(r.parts.Blade.matrixWorld); u.k.value = k; u.thin.value = 1 - gone; u.unit.value = r.root.scale.x * (tall ? 1 : .78); }
 
-/* ---------- капли на лезвии, видны на крупном плане ---------- */
-let drops = null;
-function wet() { const n = 96, geo = new T.SphereGeometry(1, 28, 14, 0, 6.2832, 0, Math.PI / 2).rotateX(Math.PI / 2), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { grow: { value: 0 } },
-    vertexShader: `varying vec3 n,l;uniform float grow;void main(){l=position;mat4 w=modelMatrix*instanceMatrix;n=normalize(mat3(w)*(position/vec3(1.,1.,.72)));gl_Position=projectionMatrix*viewMatrix*w*vec4(position*grow,1.);}`,
-    /* капля как линза: сверху тень, снизу собранный свет, тонкий тёмный край и блик окна */
-    fragmentShader: `varying vec3 n,l;void main(){vec3 N=normalize(n);float r=length(l.xy),up=dot(N,normalize(vec3(-.5,.8,.1)));float dark=smoothstep(.0,.85,up)*.42+smoothstep(.86,1.,r)*.38,lit=smoothstep(.15,.95,-up)*smoothstep(1.02,.7,r)*.62;float w=smoothstep(.955,.975,dot(N,normalize(vec3(-.42,.58,.7))));float w2=smoothstep(.985,.993,dot(N,normalize(vec3(.35,-.45,.82))))*.6;float a=max(max(dark,lit),max(w,w2));vec3 c=mix(vec3(.05,.065,.025),vec3(.9,1.,.72),lit/(lit+dark+1e-3));c=mix(c,vec3(1.),max(w,w2));gl_FragColor=vec4(c,a);}` });
-  const host = razors[0].parts.Blade, mesh = new T.InstancedMesh(geo, m, n), face = new T.Mesh(kit.Blade[0][0]), ray = new T.Raycaster(), M = new T.Matrix4(), Q = new T.Quaternion(), Z = new T.Vector3(0, 0, 1), put = []; let i = 0, tries = 0;
-  while (i < n && tries++ < 900) { const x = 9 + rnd(tries, 1) * 108, y = -12 + rnd(tries, 2) * 24, q = rnd(tries, 3), s = .32 + q * q * q * 1.9; if (x > 11.5 && x < 26 && y > 1 && y < 6 && s > .5) continue; if (put.some(p => Math.hypot(p[0] - x, p[1] - y) < p[2] + s + .25)) continue; ray.set(new T.Vector3(x, y, 20), new T.Vector3(0, 0, -1)); const h = ray.intersectObject(face)[0]; if (!h || h.point.z < .3 || h.face.normal.z < .8) continue; put.push([x, y, s]); Q.setFromUnitVectors(Z, h.face.normal); mesh.setMatrixAt(i++, M.compose(h.point, Q, new T.Vector3(s, s * (1 + rnd(tries, 4) * .22), s * .5))); }
-  mesh.count = i; mesh.visible = false; mesh.renderOrder = 2; mesh.frustumCulled = false; host.add(mesh); drops = mesh; }
+/* ---------- капли на лезвии, видны на крупном плане ----------
+   Несколько крупных, немного средних и россыпь мелочи возле них. Контур у каждой свой, чуть вытянут вниз */
+function wet() {
+  const w = 2048, h = 512, [X0, Y0, BW, BH] = WBOX, kx = w / BW, ky = h / BH, H = new Float32Array(w * h), face = new T.Mesh(kit.Blade[0][0]), ray = new T.Raycaster(), D = new T.Vector3(0, 0, -1), put = [];
+  const on = (x, y) => { ray.set(new T.Vector3(x, y, 20), D); const q = ray.intersectObject(face)[0]; return q && q.point.z > .3 && q.face.normal.z > .8; };
+  const add = (x, y, r, i) => { const pad = r > .4 ? r * 1.25 : r + .1; if ((x > 9.5 - r && x < 28 + r && y > -.5 - r && y < 7.5 + r) || /* логотип сухой */ put.some(p => Math.hypot(p[0] - x, p[1] - y) < (p[2] + r) * 1.22 + .1)) return false; if (!(r > .4 ? [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad]] : [[0, 0]]).every(q => on(x + q[0], y + q[1]))) return false; put.push([x, y, r]);
+    const big = clamp((r - .3) / 1.4), a2 = rnd(i, 21) * 6.28, a3 = rnd(i, 22) * 6.28, e2 = .05 + rnd(i, 23) * .13 * (.4 + big), e3 = rnd(i, 24) * .035 * big, tail = .03 * big + rnd(i, 25) * .05 * big, P = 2.1 + big * 1.3, top = r * (.62 - .24 * big), R = r * 1.45;
+    for (let j = Math.max(0, Math.floor((y - R - Y0) * ky)); j <= Math.min(h - 1, (y + R - Y0) * ky); j++) for (let q = Math.max(0, Math.floor((x - R - X0) * kx)); q <= Math.min(w - 1, (x + R - X0) * kx); q++) { const dx = X0 + (q + .5) / kx - x, dy = Y0 + (j + .5) / ky - y, t = Math.atan2(dy, dx), rr = r * (1 + e2 * Math.cos(2 * (t - a2)) + e3 * Math.cos(3 * (t - a3)) + tail * -Math.sin(t)), d = Math.hypot(dx, dy) / rr; if (d < 1) { const v = top * Math.pow(1 - Math.pow(d, P), .72), n = j * w + q; if (v > H[n]) H[n] = v; } } return true; };
+  const fill = (n, seed, size) => { for (let i = 0, c = 0; c < n && i < n * 14; i++) { const k = seed + i; if (add(...size(k), k)) c++; } };
+  fill(8, 100, k => [14 + rnd(k, 1) * 100, -10 + rnd(k, 2) * 20, 1.05 + rnd(k, 3) ** 1.6 * 1.05]);
+  fill(16, 400, k => [10 + rnd(k, 1) * 108, -12 + rnd(k, 2) * 24, .38 + rnd(k, 3) * .42]);
+  const heads = put.slice(); fill(120, 900, k => { const p = heads[Math.floor(rnd(k, 4) * heads.length)], a = rnd(k, 5) * 6.28, d = p[2] + .5 + rnd(k, 6) ** 1.5 * 9; return rnd(k, 7) < .75 ? [p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d * .8, .07 + rnd(k, 3) ** 2.2 * .24] : [9 + rnd(k, 1) * 110, -12 + rnd(k, 2) * 24, .06 + rnd(k, 3) ** 2 * .16]; });
+  /* размытая маска для тени */
+  let S = Float32Array.from(H, v => v > .02 ? 1 : 0); for (const [rad, step] of [[4, 1], [4, w]]) { const o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) { let a = 0; for (let d = -rad; d <= rad; d++) a += S[clamp(i + d * step, 0, S.length - 1)]; o[i] = a / (2 * rad + 1); } S = o; }
+  const F = T.DataUtils.toHalfFloat, data = new Uint16Array(w * h * 4), at = (x, y) => H[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { if (!S[y * w + x]) continue; data[i] = F(clamp((at(x + 1, y) - at(x - 1, y)) * kx / 2, -6, 6)); data[i + 1] = F(clamp((at(x, y + 1) - at(x, y - 1)) * ky / 2, -6, 6)); data[i + 2] = F(H[y * w + x]); data[i + 3] = F(S[y * w + x]); }
+  const tex = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType); tex.minFilter = tex.magFilter = T.LinearFilter; tex.needsUpdate = true; WATER.wT.value = tex; }
 
 /* ---------- управление моделью ---------- */
 const scale = $('#scale'); scale.innerHTML = '<i></i>'.repeat(37); const marks = [...scale.children];
@@ -645,6 +669,6 @@ addEventListener('resize', onSize); onSize(); document.fonts.load("500 40px Astr
 window.MANTIS = { poster: makePoster, tick, cutStep, jump: v => { scrollTo(0, v); sy = v; dirty = true; intro = 1; }, H: () => H };
 if (renderer) unpack().then(geo => { build(geo); size(); paintSheet(); dirty = true; window.MANTIS.ready = true; requestAnimationFrame(frame);
   /* шейдеры следующих сцен собираем в паузе, чтобы первая встреча с пеной и каплями не дёргала прокрутку */
-  (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => renderer.compileAsync ? renderer.compileAsync(scene, cam).catch(() => {}) : renderer.compile(scene, cam)); });
+  (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { wet(); dirty = true; return renderer.compileAsync ? renderer.compileAsync(scene, cam).catch(() => {}) : renderer.compile(scene, cam); }); });
 else requestAnimationFrame(frame);
 }
