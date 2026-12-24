@@ -1,5 +1,7 @@
 # Mantis — складная шаветка
 
+Сайт: https://perasperadastranew.github.io/mantis/
+
 Лендинг концепта Mantis. Статический сайт без сборки: открой `index.html` или запусти `npm start`.
 
 ## Файлы
