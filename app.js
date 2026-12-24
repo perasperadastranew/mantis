@@ -426,9 +426,9 @@ function size() {
   if (renderer) { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); }
   cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); poses(); dirty = true;
 }
-/* если устройство не успевает рисовать, снижаем плотность холста по шагам: 2 → 1,6 → 1,3 → 1 */
+/* если выходит меньше 26 кадров в секунду (30 — это режим экономии, его не трогаем), снижаем плотность холста по шагам: 2 → 1,6 → 1,3 → 1 */
 let drawn = false, quality = 1, slow = 0, seenF = 0, lastT = 0;
-function pace(now) { const d = now - lastT; lastT = now; if (!drawn || d > 600) return; seenF++; slow = lerp(slow || d, d, .06); if (seenF > 50 && slow > 25 && dpr > 1) { quality *= .8; seenF = 0; slow = 0; size(); paintSheet(); } }
+function pace(now) { const d = now - lastT; lastT = now; if (!drawn || d > 600) return; seenF++; slow = lerp(slow || d, d, .06); if (seenF > 50 && slow > 38 && dpr > 1) { quality *= .8; seenF = 0; slow = 0; size(); paintSheet(); } }
 function frame(now) {
   requestAnimationFrame(frame); if (window.HOLD) return; drawn = false; tick(now); pace(now);
 }
