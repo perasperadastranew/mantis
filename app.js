@@ -443,26 +443,27 @@ function films(b) {
 const A = $('.a'), B = $('.b'), canvas = $('#gl'), slotA = $('#slotA'), slotB = $('#slotB'), corners = $('.corners'), open = $('#open'), openv = $('#openv');
 const pinA = $('.a .pin'); let passed = false, sy = scrollY, pa = -9, pb = -9, mx = 0, my = 0, tx = 0, ty = 0, intro = calm ? 1 : 0, t0 = 0, dirty = true, hand = 58, yaw = 0, pitch = 0, vyaw = 0, held = false, live = false, handA = 58;
 function size() {
-  const pin = $('.a .pin'); W = pin.clientWidth; H = pin.clientHeight; tall = W / H < .8; dpr = Math.max(1, Math.min(devicePixelRatio || 1, 2) * quality);
+  const pin = $('.a .pin'); W = pin.clientWidth; H = pin.clientHeight; tall = W / H < .8; bar = tall ? $('#bar').offsetHeight / H : 0; dpr = Math.max(1, Math.min(devicePixelRatio || 1, 2) * quality);
   for (const q of [fx, over]) { q.width = W * dpr; q.height = H * dpr; }
   if (renderer) { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); }
   cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); poses(); dirty = true;
 }
 /* если выходит меньше 26 кадров в секунду (30 — это режим экономии, его не трогаем), снижаем плотность холста по шагам: 2 → 1,6 → 1,3 → 1 */
-let drawn = false, quality = 1, slow = 0, seenF = 0, lastT = 0;
+const fine = matchMedia('(pointer:fine)').matches; let bar = 0, tickT = 0, drawn = false, quality = 1, slow = 0, seenF = 0, lastT = 0;
 function pace(now) { const d = now - lastT; lastT = now; if (!drawn || d > 600) return; seenF++; slow = lerp(slow || d, d, .06); if (seenF > 50 && slow > 38 && dpr > 1) { quality *= .8; seenF = 0; slow = 0; size(); paintSheet(); } }
 function frame(now) {
   requestAnimationFrame(frame); if (window.HOLD) return; drawn = false; tick(now); pace(now);
 }
 function tick(now) {
   t0 ||= now; const jump = Math.abs(scrollY - sy) > H * 2.5;
-  sy = calm || jump ? scrollY : Math.abs(scrollY - sy) < .3 ? scrollY : lerp(sy, scrollY, .13);
+  const ease = 1 - Math.pow(1 - (fine ? .13 : .3), clamp((now - tickT) / 16.7, .5, 4)); tickT = now; /* палец уже даёт свою инерцию, поэтому на телефоне догоняем быстрее */
+  sy = calm || jump ? scrollY : Math.abs(scrollY - sy) < .3 ? scrollY : lerp(sy, scrollY, ease);
   if ((filmState === 'one' || filmState === 'all') && clip.readyState > 1) paintClip(clip);
   const past = scrollY >= A.offsetTop + (END + PRE) * H - 1; if (past !== passed) { passed = past; pinA.style.opacity = past ? 0 : 1; pinA.inert = past; if (past) firstCut(); dirty = true; }
   const a = (sy - A.offsetTop) / H - PRE, b = (sy - B.offsetTop) / H, vel = calm ? 0 : clamp((scrollY - sy) / H, -.6, .6), inA = a < END && !past, n = (sy - N.offsetTop) / H, inB = b > -1.05 && past && sy < B.offsetTop + B.offsetHeight;
   const f = (sy - F.offsetTop) / H, inF = past && !inB && f > -1.05 && b <= -1.05, inN = past && !inB && !inF && n > -.35, inS = past && !inB && !inF && !inN;
   if (intro < 1) { intro = clamp((now - t0) / 2300); dirty = true; }
-  const px0 = mx, py0 = my; if (!calm) { mx = lerp(mx, tx, .07); my = lerp(my, ty, .07); }
+  const px0 = mx, py0 = my; if (!calm) { const g = fine || live ? 1 : .3; mx = lerp(mx, tx * g, .07); my = lerp(my, ty * g, .07); }
   const moved = Math.abs(mx - px0) + Math.abs(my - py0) > .0004;
   if (!held && live && Math.abs(vyaw) > .02) { yaw += vyaw; vyaw *= .94; dirty = true; }
   if (Math.abs(handA - hand) > .1) { handA = calm ? hand : lerp(handA, hand, .16); dirty = true; }
@@ -480,13 +481,15 @@ function tick(now) {
         const i = 1 - step(.2, .6, a), t = clamp(intro / .62), q = t - 1, z = 1 + 2.1 * q * q * q + 1.1 * q * q, v = clamp((intro - .3) / .7), open = v ? 1 - Math.pow(2, -9 * v) * Math.cos(v * 13) : 0;
         o.y -= (1 - z) * 2.5 * i; o.x -= (1 - z) * .16 * i; o.rz -= (1 - z) * 74 * i; o.ry -= (1 - Math.min(1, z)) * 150 * i; o.a = lerp(o.a, Math.max(0, o.a * open), i); }
       const w = (1 - step(.35, .85, a)) + step(6.8, 7.2, a) * (1 - step(9.7 + S, 10 + S, a)); o.rx += vel * 60 * w; o.ry += mx * 9 * w; o.a += mx * 13 * (1 - step(.25, .7, a)); o.rx += my * 7 * w; o.er += mx * 26;
+      if (tall) o.s *= 1 - bar * step(2.3, 2.8, a) * (1 - step(9 + S, 9.7 + S, a)); /* на телефоне под адресной строкой запас: модель меньше на его долю */
       strike(o, a); if (!tall) o.y += .38 * step(.3, .56, a) * (1 - step(.58, .7, a)); /* на подлёте проходит выше слова */ if (a > .2 && a < 3) o.z += 24 * cutS() * (step(.2, .7, a) - step(1, 1.07, a) + step(2.2, 2.32, a) * (1 - step(2.42, 2.9, a))); /* висит над экраном, втыкается, проходит, выходит */
       put(razors[0], o); burst(a, o.a); wipe(); shavings(a); drawA(a, o); hud(razors[0], o, step(0, .12, a) * (1 - step(.28, .42, a))); silence(a); if (sheet) slit(a); section(a, o); seam(); }
     else if (inS || inF) { burst(0, 0); o = inS ? knife() : shave(f); o.er += mx * 26; put(razors[0], o); wipe(); }
     else if (inN) { burst(0, 0); o = rowPose(n); o.er += mx * 26; put(razors[0], o); wipe(); }
-    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = tall ? .52 : .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
+    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
       if (f > 0) { o.a = lerp(o.a, handA + (180 - handA) * 0, f); const sway = f; o.ry += yaw * sway; o.rx = clamp(o.rx + pitch * sway, -80, 80); if (!tall) o.s *= lerp(1, .94, f); o.rz = lerp(o.rz, 90 - o.a / 2, f); o.y = lerp(o.y, (tall ? -.14 : -.3) + clamp((o.a - 60) / 120) * (tall ? .22 : .42), f); }
       /* три угла: две соседние бритвы вылетают следом за первой и уходят в стороны */
+      if (tall) { o.s *= 1 - bar; o.y += bar * 2 * step(4.2, 4.85, b); }
       if (fade < 1 && b > 2.35) for (const j of [-1, 1]) { const q = { ...o }; q.x += j * sp * (1 + fade * 3); q.y += j * (tall || j < 0 ? .2 : .3) + j * fade * 1.6; q.z = (q.z || 0) - j * 34 * q.s; /* соседи лежат на разной глубине и не пересекаются */ const w = step(3.1 + (j + 1) * .2, 3.7 + (j + 1) * .22, b), late = 1 - step(2.5 + (j + 1) * .1, 3.4 + (j + 1) * .12, b); q.a = j < 0 ? 5 : lerp(12, 86, w); q.ry += j * 6 + late * 300 * j; q.y -= late * .9; q.rz += j < 0 ? 0 : -14 * w; put(razors[j < 0 ? 1 : 2], q); }
       o.er += mx * 26; const back = step(5.9, 6.2, b); if (back) { o.a = lerp(o.a, 0, back); o.ry = lerp(o.ry, 0, back); o.rx = lerp(o.rx, 0, back); } if (near1 > .001) { /* крупный план лезвия, пока набирают имя */ const q = near1 * near1 * (3 - 2 * near1), hw = 50 * W / H, sc = tall ? hw / 40 : Math.min(1.25, hw * 1.72 / 125), T1 = { s: sc, rz: -168, a: 180, rx: -8, ry: mx * 14 }; o.s = lerp(o.s, T1.s, q); o.a = lerp(o.a, T1.a, q); o.rz = lerp(o.rz, T1.rz, q); o.rx = lerp(o.rx, T1.rx, q); o.ry = lerp(((o.ry + 180) % 360 + 360) % 360 - 180, T1.ry, q); const an = (o.rz + o.a) * RAD; o.x = lerp(o.x, -Math.cos(an) * 80 * sc / hw, q); o.y = lerp(o.y, (tall ? .44 : .2) - Math.sin(an) * 80 * sc / 50, q); }
       put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
@@ -669,7 +672,7 @@ function metrics() { lineUp(); /* базовая линия и рост проп
 }
 
 /* ---------- старт ---------- */
-let lastW = 0; const onSize = () => { size(); if (sec.clientWidth !== lastW) { lastW = sec.clientWidth; metrics(); layout(); wake(); } slant(); };
+let lastW = 0; let sizeKey = ''; const onSize = () => { const pin = $('.a .pin'), key = [pin.clientWidth, pin.clientHeight, devicePixelRatio].join(); if (key === sizeKey) return; sizeKey = key; /* адресная строка телефона меняет окно, но не сцену: холст не трогаем */ size(); if (sec.clientWidth !== lastW) { lastW = sec.clientWidth; metrics(); layout(); wake(); } slant(); };
 addEventListener('resize', onSize); onSize(); document.fonts.load("500 40px AstraRound", 'MПроведи').catch(() => {}).then(() => { metrics(); layout(); if (name) engrave(); wake(); dirty = true; });
 window.MANTIS = { poster: makePoster, tick, cutStep, jump: v => { scrollTo(0, v); sy = v; dirty = true; intro = 1; }, H: () => H };
 if (renderer) unpack().then(geo => { build(geo); size(); paintSheet(); dirty = true; window.MANTIS.ready = true; requestAnimationFrame(frame);
