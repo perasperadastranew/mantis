@@ -675,8 +675,11 @@ function metrics() { lineUp(); /* базовая линия и рост проп
 let lastW = 0; let sizeKey = ''; const onSize = () => { const pin = $('.a .pin'), key = [pin.clientWidth, pin.clientHeight, devicePixelRatio].join(); if (key === sizeKey) return; sizeKey = key; /* адресная строка телефона меняет окно, но не сцену: холст не трогаем */ size(); if (sec.clientWidth !== lastW) { lastW = sec.clientWidth; metrics(); layout(); wake(); } slant(); };
 addEventListener('resize', onSize); onSize(); document.fonts.load("500 40px AstraRound", 'MПроведи').catch(() => {}).then(() => { metrics(); layout(); if (name) engrave(); wake(); dirty = true; });
 window.MANTIS = { poster: makePoster, tick, cutStep, jump: v => { scrollTo(0, v); sy = v; dirty = true; intro = 1; }, H: () => H };
-if (renderer) unpack().then(geo => { build(geo); size(); paintSheet(); dirty = true; window.MANTIS.ready = true; requestAnimationFrame(frame);
+const start = () => { requestAnimationFrame(t => { frame(t); document.documentElement.classList.remove('wait', 'fail'); try { delete sessionStorage.mantis; } catch (e) {} }); };
+/* старый браузер без распаковки или без WebGL получает кадр вместо модели */
+const flat = () => { renderer = null; document.documentElement.classList.add('nogl'); start(); };
+if (renderer) unpack().catch(() => null).then(geo => { if (!geo) return flat(); build(geo); size(); paintSheet(); dirty = true; window.MANTIS.ready = true; start();
   /* шейдеры следующих сцен собираем в паузе, чтобы первая встреча с пеной и каплями не дёргала прокрутку */
   (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { wet(); dirty = true; return renderer.compileAsync ? renderer.compileAsync(scene, cam).catch(() => {}) : renderer.compile(scene, cam); }); });
-else requestAnimationFrame(frame);
+else start();
 }

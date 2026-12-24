@@ -17,18 +17,24 @@
 <link rel="preload" href="fonts/AstraRoundDiag-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AstraGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+/* пока грузится 3D, виден только первый экран: линия надреза растёт вместе с загрузкой */
+document.documentElement.classList.add('wait');
+function grow(p){document.documentElement.style.setProperty('--load',p)}
+function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return location.reload()}}catch(e){}document.documentElement.classList.add('fail')}
+</script>
 </head>
 <body>
 <header id="top">
   <a class="logo" href="#start" data-go="0" aria-label="Mantis, в начало"><i class="ax"></i>MNTS</a>
   <nav aria-label="Разделы">
-    <a href="#gesture" data-go="3.42" data-ch="2"><span class="sh">Жест</span></a>
-    <a href="#parts" data-go="7.4" data-ch="4"><span class="sh">Устройство</span></a>
-    <a href="#slice" data-go="13.01" data-ch="6"><span class="sh">Срез</span></a>
-    <a href="#model" data-go="b" data-ch="11"><span class="sh">Модель</span></a>
+    <a href="#gesture" data-go="3.42" data-ch="2"><span class="sh" data-t="Жест">Жест</span></a>
+    <a href="#parts" data-go="7.4" data-ch="4"><span class="sh" data-t="Устройство">Устройство</span></a>
+    <a href="#slice" data-go="13.01" data-ch="6"><span class="sh" data-t="Срез">Срез</span></a>
+    <a href="#model" data-go="b" data-ch="11"><span class="sh" data-t="Модель">Модель</span></a>
   </nav>
   <button id="snd" aria-pressed="false" aria-label="Звук"><i></i><i></i><i></i><i></i></button>
-  <a class="btn out" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span>Кейс</span></a>
+  <a class="btn out" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span data-t="Кейс">Кейс</span></a>
 </header>
 <div id="grain" aria-hidden="true"></div>
 
@@ -45,11 +51,12 @@
     <!-- тёмный лист, который режет бритва. Нижняя половина создаётся копией -->
     <div class="layer half" id="up">
       <p class="lead">Складная шаветка.<br>Форма взята у&nbsp;передней лапы богомола.</p>
-      <a class="btn" href="#gesture" data-go="3.42"><span>Раскрыть</span></a>
+      <a class="btn" href="#gesture" data-go="3.42"><span data-t="Раскрыть">Раскрыть</span></a>
       <h1 class="word" aria-label="Mantis"><span>M</span><span>A</span><span>N</span><span>T</span><span>I</span><span>S</span></h1>
     </div>
     <i id="glint" aria-hidden="true"></i>
 
+    <i id="load" aria-hidden="true"></i><a id="again" class="btn" href=""><span data-t="Загрузить ещё раз">Загрузить ещё раз</span></a>
     <i id="hush" aria-hidden="true"></i>
     <div class="slot" id="slotA"><canvas id="gl" aria-label="Трёхмерная модель шаветки Mantis" role="img"></canvas></div>
 
@@ -81,7 +88,7 @@
   <canvas id="cut" aria-label="Надпись, которую можно разрезать"></canvas>
   <div class="slot" id="slotS"></div>
   <p class="sr">Проведи по буквам, и они разрежутся.</p>
-  <div class="bar"><output id="cuts">Курсором или&nbsp;пальцем</output><div class="acts"><button class="btn" id="post"><span>Плакат</span></button><button class="btn dark" id="mend"><span>Собрать</span></button></div></div>
+  <div class="bar"><output id="cuts">Курсором или&nbsp;пальцем</output><div class="acts"><button class="btn" id="post"><span data-t="Плакат">Плакат</span></button><button class="btn dark" id="mend"><span data-t="Собрать">Собрать</span></button></div></div>
 </section>
 
 <!-- лезвие проходит по строке, срезает слово природы, под ним слово механизма -->
@@ -109,7 +116,7 @@
     <p class="bare" aria-hidden="true"><b>Гладко</b></p>
     <p class="note n4">Листай, и&nbsp;бритва снимет пену сама. Или проведи по&nbsp;ней&nbsp;рукой.</p>
     <div class="slot" id="slotF"></div>
-    <button class="btn dark" id="suds"><span>Намылить снова</span></button>
+    <button class="btn dark" id="suds"><span data-t="Намылить снова">Намылить снова</span></button>
   </div>
 </section>
 
@@ -139,29 +146,29 @@
       <label for="eng">Гравировка</label>
       <input id="eng" type="text" maxlength="12" placeholder="Твоё имя" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
       <p id="hint">Потяни модель, чтобы повернуть</p>
-      <button class="btn" id="tilt" hidden><span>Управлять наклоном</span></button>
+      <button class="btn" id="tilt" hidden><span data-t="Управлять наклоном">Управлять наклоном</span></button>
     </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <a class="fin" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sh">Смотреть кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
+  <a class="fin" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sh" data-t="Смотреть кейс">Смотреть кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
   <div class="gone" aria-hidden="true"><b>MANTIS</b><b>MANTIS</b></div>
   <div class="cred">
     <p>Концепт, ролики и&nbsp;идея формы: Никита&nbsp;Крыщенко</p>
     <p>Сайт: Perasperadastra</p>
     <p>Mantis — концепт, в&nbsp;продаже его нет. Размеры сняты с&nbsp;3D-модели.</p>
-    <a href="#start" data-go="0"><span class="sh">Наверх</span></a>
+    <a href="#start" data-go="0"><span class="sh" data-t="Наверх">Наверх</span></a>
   </div>
 </footer>
 <dialog id="poster" aria-label="Плакат из твоих срезов">
   <img alt="Плакат: разрезанная надпись, бритва Mantis и число срезов">
-  <div><button class="btn" id="save"><span>Сохранить</span></button><button class="btn dark" id="shut"><span>Закрыть</span></button></div>
+  <div><button class="btn" id="save"><span data-t="Сохранить">Сохранить</span></button><button class="btn dark" id="shut"><span data-t="Закрыть">Закрыть</span></button></div>
 </dialog>
-<script defer src="three.min.js"></script>
-<script defer src="model.js"></script>
-<script defer src="bits.js"></script>
-<script defer src="app.js"></script>
+<script defer src="three.min.js" onload="grow(.45)" onerror="fail()"></script>
+<script defer src="model.js" onload="grow(.85)" onerror="fail()"></script>
+<script defer src="bits.js" onload="grow(.9)" onerror="fail()"></script>
+<script defer src="app.js" onload="grow(.95)" onerror="fail()"></script>
 </body>
 </html>
