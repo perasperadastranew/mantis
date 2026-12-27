@@ -145,7 +145,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height
 input[type=range]::-moz-range-thumb{width:8px;height:36px;border:0;border-radius:4px;background:var(--pist);box-shadow:0 0 0 5px #1d211a}
 input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px #1d211a,0 0 0 7px var(--fg)}
 
-#poster{position:fixed;inset:0;margin:auto;width:min(92vw,calc((100svh - 130px)*.5625));border:0;padding:0;background:none;overflow:visible;max-width:none;max-height:none}#poster::backdrop{background:#0d0f0ae0}#poster img{display:block;width:100%;aspect-ratio:9/16}#poster div{display:flex;justify-content:center;gap:10px;margin-top:16px}
+#poster{position:fixed;inset:0;margin:auto;width:min(92vw,calc((100svh - 196px)*.5625));border:0;padding:0;background:none;overflow:visible;max-width:none;max-height:none}#poster::backdrop{background:#0d0f0ae0}#poster img{display:block;width:100%;aspect-ratio:9/16}#poster div{display:flex;justify-content:center;gap:10px;margin-top:16px}
 
 
 /* свет за бритвой в тёмных сценах: едет следом за ней и вспыхивает на броске */
@@ -190,3 +190,5 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .wait #load{transform:rotate(-8deg) scaleX(var(--load));transition:transform 2.4s var(--soft)}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}
 .fail #again{display:block}.fail #load{display:none}
+
+#who{display:block;width:100%;height:52px;margin-top:12px;border:0;border-bottom:1.5px solid #eef0e455;border-radius:0;background:none;color:var(--fg);font:500 21px/1 var(--df),Astra,Arial;text-transform:uppercase;text-align:center;outline:none;transition:border-color .25s}#who::placeholder{color:#b0b5a0;opacity:1;font:400 17px Astra,Arial;text-transform:none}#who:focus{border-color:var(--pist)}#who+div{margin-top:12px}

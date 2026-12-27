@@ -171,6 +171,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
 </footer>
 <dialog id="poster" aria-label="Плакат из твоих срезов">
   <img alt="Плакат: разрезанная надпись, бритва Mantis и число срезов">
+  <input id="who" type="text" maxlength="12" placeholder="Впиши имя" aria-label="Имя на плакате" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
   <div><button class="btn" id="save"><span data-t="Сохранить">Сохранить</span></button><button class="btn dark" id="shut"><span data-t="Закрыть">Закрыть</span></button></div>
 </dialog>
 <script defer src="three.min.js" onload="grow(.45)" onerror="fail()"></script>

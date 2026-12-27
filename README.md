@@ -21,3 +21,5 @@
 ## Авторы
 
 Концепт и модель: [кейс на Dprofile](https://dprofile.ru/case/197411/mantis-ai-koncept-savetki). three.js распространяется по лицензии MIT.
+
+Звуки: `media/sound.mp3`, сгенерированы в Higgsfield (Mirelo SFX), нарезает `tools/sounds.py`. Грузятся только после нажатия кнопки звука.

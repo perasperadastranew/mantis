@@ -270,7 +270,7 @@ function seam() { const k = lid.seam || 0; lid.seam = 0; if (k <= 0 || k >= 1) r
 const F = $('#foam'), slotF = $('#slotF'), STR = [[.05, .68], [.72, 1.3], [1.34, 1.94]]; let froth = null;
 /* ручное бритьё: сетка 320 на 200 хранит расстояние до выбритого, от −8 до +8 единиц */
 const HW = 320, HH = 200, hand1 = new Uint8Array(HW * HH), handTex = new T.DataTexture(hand1, HW, HH, T.RedFormat); handTex.minFilter = handTex.magFilter = T.LinearFilter; handTex.unpackAlignment = 1; handTex.needsUpdate = true;
-const fh = { x: 0, y: -70, ph: 0, px: 0, py: 0, pp: 0 }; let faim = null, taken = false, fz = 0, fmove = 0, lastScroll = 0, lastF = null, swT = 0;
+const fh = { x: 0, y: -70, ph: 0, px: 0, py: 0, pp: 0 }; let faim = null, taken = false, fz = 0, fmove = 0, lastScroll = 0, lastF = null;
 function plow(x, y, ph, L) { /* чистим всё ближе двух единиц к кромке */ const w = 100 * W / H + 12, ca = Math.cos(ph * RAD) * L / 2, sa = Math.sin(ph * RAD) * L / 2, ax = x - ca, ay = y - sa, dx = 2 * ca, dy = 2 * sa, LL = dx * dx + dy * dy, R = 10, X = q => (q / w + .5) * HW - .5, Y = q => (q / 112 + .5) * HH - .5;
   const i0 = Math.max(0, Math.floor(X(Math.min(ax, ax + dx) - R))), i1 = Math.min(HW - 1, Math.ceil(X(Math.max(ax, ax + dx) + R))), j0 = Math.max(0, Math.floor(Y(Math.min(ay, ay + dy) - R))), j1 = Math.min(HH - 1, Math.ceil(Y(Math.max(ay, ay + dy) + R)));
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const qx = ((i + .5) / HW - .5) * w - ax, qy = ((j + .5) / HH - .5) * 112 - ay, t = clamp((qx * dx + qy * dy) / LL), d = 2 - Math.hypot(qx - dx * t, qy - dy * t), v = clamp((d + 8) / 16) * 255, k = j * HW + i; if (v > hand1[k]) hand1[k] = v; } }
@@ -282,7 +282,7 @@ function lather1() { hand1.fill(0); handTex.needsUpdate = true; taken = false; f
 let lastFf = 0;
 function barber() { /* бритва в руке: кромка поворачивается вперёд по движению */ const s = bandS() * (tall ? .62 : .56), hw = 50 * W / H, L = 72 * s, G = faim ? [(faim[0] - W / 2) / H * 100, 50 - faim[1] / H * 100] : [fh.x, -50 - 40 * s], vx = G[0] - fh.x, vy = G[1] - fh.y, sp = Math.hypot(vx, vy);
   if (sp > .6 && faim) { let g = Math.atan2(vy, vx) / RAD + 90; while (g - fh.ph > 180) g -= 360; while (g - fh.ph < -180) g += 360; fh.ph += (g - fh.ph) * Math.min(.34, sp * .06); } fh.x += vx * (faim ? .42 : .08); fh.y += vy * (faim ? .42 : .08); if (sp > .05) dirty = true;
-  const mv = Math.hypot(fh.x - fh.px, fh.y - fh.py) + Math.abs(fh.ph - fh.pp) * L / 120; if (faim && mv > .15) { const n = Math.min(40, Math.ceil(mv / 1.4)); for (let i = 1; i <= n; i++) { const t = i / n; plow(lerp(fh.px, fh.x, t), lerp(fh.py, fh.y, t), lerp(fh.pp, fh.ph, t), L); } handTex.needsUpdate = true; const now = performance.now(); if (mv > 5 && now - swT > 320) { swT = now; snd.swish(.28); } } fh.px = fh.x; fh.py = fh.y; fh.pp = fh.ph;
+  const mv = Math.hypot(fh.x - fh.px, fh.y - fh.py) + Math.abs(fh.ph - fh.pp) * L / 120; if (faim && mv > .15) { const n = Math.min(40, Math.ceil(mv / 1.4)); for (let i = 1; i <= n; i++) { const t = i / n; plow(lerp(fh.px, fh.x, t), lerp(fh.py, fh.y, t), lerp(fh.pp, fh.ph, t), L); } handTex.needsUpdate = true; snd.foam(mv / 9); } fh.px = fh.x; fh.py = fh.y; fh.pp = fh.ph;
   const v = new T.Vector3(88, -12.6, 0).multiplyScalar(s).applyAxisAngle(new T.Vector3(0, 0, 1), fh.ph * RAD); return { x: (fh.x - v.x) / hw, y: (fh.y - v.y) / 50, s, rx: 0, ry: 0, rz: fh.ph + 180, a: 180, e: 0, sh: 0, er: 190 + fh.x * .6 }; }
 const bandN = () => tall ? 2 : 3, bandS = () => (100 * W / H / bandN() + 5) / 74;
 function lather() { froth = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { hw: { value: 80 }, bn: { value: 3 }, ye: { value: new T.Vector3() }, act: { value: 0 }, fade: { value: 1 }, dp: { value: 1 }, hm: { value: handTex } },
@@ -306,10 +306,10 @@ void main(){float d,a,b;float h=hgt(q,d);const float E=.16;float hx=hgt(q+vec2(E
  float l=dot(N,L)*.5+.5;vec3 c=mix(vec3(.70,.73,.63),vec3(.99,.995,.97),smoothstep(.36,.86,l));c+=pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),40.)*.16;c*=.9+.1*smoothstep(1.,5.,h);
  float al=smoothstep(.12,.5,h);/* тень пены на чистой полосе */float sd;hgt(q+vec2(-1.3,1.8),sd);float sh=smoothstep(-.6,1.6,sd)*(1.-al)*.24;gl_FragColor=vec4(mix(vec3(.09,.1,.06),c,al),max(al,sh)*fade);}` }));
   froth.frustumCulled = false; froth.visible = false; scene.add(froth); }
-let strokeI = -1;
+let strokeF = 0;
 function shave(f0) { if (f0 < -.6 && taken) lather1(); if (!taken) lastFf = f0; const f = taken ? fz : f0; const K = bandN(), hw = 50 * W / H, s = bandS(), u = froth.material.uniforms, seg = K === 3 ? STR : [[.05, .92], [1, 1.9]], ye = [70, -70, 70]; let act = -1, o = { x: 9, y: 9, s, rx: 0, ry: 0, rz: 0, a: 180, e: 0, sh: 0, er: 200, off: 1 };
   seg.forEach(([t0, t1], i) => { const t = lin(t0, t1, f), up = i % 2, over = 50 + 30 * s, y = up ? lerp(-over, over, t) : lerp(over, -over, t); if (t > 0) ye[i] = y; if (t > 0 && t < 1) { act = i; const cx = -hw + (i + .5) * 2 * hw / K, q = up ? -1 : 1; o = { x: (cx - q * 88 * s) / hw, y: (y + q * 12.6 * s) / 50, s, rx: 0, ry: 0, rz: up ? 360 : 180, a: 180, e: 0, sh: 0, er: 190 + f * 50 }; } });
-  if (act !== strokeI) { strokeI = act; if (act >= 0) snd.swish(.5); }
+  if (!taken && act >= 0) snd.foam(.25 + Math.abs(f - strokeF) * 14); strokeF = f;
   froth.visible = true; u.hw.value = hw; u.bn.value = K; u.ye.value.set(...ye); u.act.value = act; u.dp.value = (DIST + 14) / DIST; u.fade.value = 1 - step(1.9, 2.2, f0); if (taken) { u.act.value = -1; return barber(); } return o; }
 
 /* ---------- бритва в руке: режет буквы на экране «Проведи по буквам» ---------- */
@@ -445,12 +445,11 @@ const ZHIT = [.22, .92], cutZ = () => tall ? 197 : 188, sZ = () => tall ? .34 : 
 /* край слова, ход лезвия и точка, до которой лист уже разрезан */
 const zU = () => { const hw = 50 * W / H / Math.abs(Math.cos(cutZ() * RAD)), s = sZ(); return [-hw - 15 * s - 3, hw + 34 * s + 3]; };
 const zTip = z => lerp(...zU(), lin(...ZHIT, z)) + 12 * sZ() - 4;
-let zSwish = false;
 function endPose(z) { const [t0, t1] = ZHIT;
   if (z < t1) return { ...stab(lerp(...zU(), lin(t0, t1, z)), cutZ(), sZ(), 0, swing(0, lin(t0, t1, z))), er: 440 + z * 60, off: z <= t0 };
   const k = 1 - Math.pow(1 - lin(1.15, 1.75, z), 3), v = lin(1.4, 1.95, z), P = tall ? { x: -.62, y: -.33, s: .3, rz: 22 } : { x: -.24, y: -.24, s: .54 * fit(), rz: 3 };
   return { ...P, y: P.y + (1 - k) * 2.6, rx: (1 - k) * 200, ry: (1 - k) * -70, rz: P.rz - (1 - k) * 60, a: 28 * step(0, 1, v), e: 0, sh: .22 * k, er: 160 + z * 60, off: z < 1.15 }; }
-function finale(z) { setRange(RZ, z); const on = z > ZHIT[0] && z < ZHIT[1]; if (on !== zSwish) { zSwish = on; if (on) snd.swish(.8); }
+function finale(z) { setRange(RZ, z);
   const u = H / 100, d = cutZ() * RAD, dx = Math.cos(d), dy = -Math.sin(d), T = calm ? (z > .5 ? 999 : -999) : zTip(z), far = Math.hypot(W, H), at = (q, o = 0) => [W / 2 + dx * q + dy * o, H / 2 + dy * q - dx * o];
   /* o > 0 — ниже линии. За кромкой края расходятся клином, перед ней лист целый */
   const tip = clamp(T * u, -far, far), open = z <= ZHIT[0] ? 0 : Math.min(1, (tip + far * .6) / far) * H * .012, m = Math.pow(lin(.9, 1.5, z), 2) * (3 - 2 * lin(.9, 1.5, z));
@@ -463,6 +462,11 @@ function endBits(z) { if (calm || z < ZHIT[0] || z > 1.3) return; const [u0, u1]
 /* свет в тёмных сценах */
 function glow(a) { const w = step(4.7, 5.3, a) * (1 - step(9.9 + S, 10.2 + S, a)); lume.style.visibility = w > .01 ? 'visible' : 'hidden'; if (w <= .01) return;
   const [x, y] = px(razors[0], 'Body', 45, 0, 0), hit = step(5.5, 5.75, a) * (1 - step(5.8, 6.5, a)); lume.style.opacity = (w * (.62 + .38 * hit)).toFixed(3); lume.style.transform = `translate(${(clamp(x, 0, W) - W / 2).toFixed(1)}px,${(clamp(y, 0, H) - H / 2).toFixed(1)}px) scale(${((tall ? .72 : 1) * (1 + hit * .35)).toFixed(3)})`; }
+
+/* три угла: сложенные бритвы раскрываются по очереди и защёлкиваются каждая на своём угле */
+const TRIO = [24, 58, 96].map((to, i) => ({ to, at: 3.42 + i * .17, a: 0, v: 0, go: false })); let trioT = 0;
+function trio(b) { const now = performance.now(), dt = clamp((now - trioT) / 1000, .001, .033); trioT = now; TRIO.forEach((q, i) => { const go = b > q.at; if (go !== q.go) { q.go = go; if (b < 4.8) snd.play(go ? 'open' : 'click', .75, 1.08 - i * .08, (i - 1) * .5); } const to = go ? q.to : 0;
+  if (calm || window.HOLD) { q.a = to; q.v = 0; } else for (let k = 0; k < 4; k++) { q.v += ((to - q.a) * 260 - q.v * 17) * dt / 4; q.a += q.v * dt / 4; } if (Math.abs(q.a - to) + Math.abs(q.v) > .02) dirty = true; else { q.a = to; q.v = 0; } }); }
 
 /* ---------- кадр ---------- */
 const A = $('.a'), B = $('.b'), canvas = $('#gl'), slotA = $('#slotA'), slotB = $('#slotB'), corners = $('.corners'), open = $('#open'), openv = $('#openv');
@@ -487,6 +491,7 @@ function tick(now) {
   const past = scrollY >= A.offsetTop + (END + PRE) * H - 1; if (past !== passed) { passed = past; pinA.style.opacity = past ? 0 : 1; pinA.inert = past; if (past) firstCut(); dirty = true; }
   const a = (sy - A.offsetTop) / H - PRE, b = (sy - B.offsetTop) / H, vel = calm ? 0 : clamp((scrollY - sy) / H, -.6, .6), inA = a < END && !past, n = (sy - N.offsetTop) / H, inB = b > -1.05 && past && sy < B.offsetTop + B.offsetHeight;
   const f = (sy - F.offsetTop) / H, inF = past && !inB && f > -1.05 && b <= -1.05, inN = past && !inB && !inF && sy < F.offsetTop && n > -.35, z = (sy - Z.offsetTop) / H, inZ = past && z >= 0, inS = past && !inB && !inF && !inN && !inZ;
+  if (inA) cues('a', a); if (inN) cues('n', n); if (inB) { cues('b', b); trio(b); } if (z > -1) cues('z', z);
   if (intro < 1) { intro = clamp((now - t0) / 2300); dirty = true; }
   const px0 = mx, py0 = my; if (!calm) { const g = fine || live ? 1 : .3; mx = lerp(mx, tx * g, .07); my = lerp(my, ty * g, .07); }
   const moved = Math.abs(mx - px0) + Math.abs(my - py0) > .0004;
@@ -513,13 +518,13 @@ function tick(now) {
     else if (inS || inF) { burst(0, 0); o = inS ? knife() : shave(f); o.er += mx * 26; put(razors[0], o); wipe(); }
     else if (inZ) { burst(0, 0); o = endPose(z); if (z > 1.1) { o.ry += mx * 16; o.rx += my * 10; } o.er += mx * 26; put(razors[0], o); wipe(); endBits(z); }
     else if (inN) { burst(0, 0); o = rowPose(n); o.er += mx * 26; put(razors[0], o); wipe(); }
-    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
+    else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f); if (b > 2.35) o.a = Math.max(0, TRIO[1].a);
       if (f > 0) { o.a = lerp(o.a, handA + (180 - handA) * 0, f); const sway = f; o.ry += yaw * sway; o.rx = clamp(o.rx + pitch * sway, -80, 80); if (!tall) o.s *= lerp(1, .94, f); o.rz = lerp(o.rz, 90 - o.a / 2, f); o.y = lerp(o.y, (tall ? -.14 : -.3) + clamp((o.a - 60) / 120) * (tall ? .22 : .42), f); }
       /* три угла: две соседние бритвы вылетают следом за первой и уходят в стороны */
       if (tall) { o.s *= 1 - bar; o.y += bar * 2 * step(4.2, 4.85, b); }
-      if (fade < 1 && b > 2.35) for (const j of [-1, 1]) { const q = { ...o }; q.x += j * sp * (1 + fade * 3); q.y += j * (tall || j < 0 ? .2 : .3) + j * fade * 1.6; q.z = (q.z || 0) - j * 34 * q.s; /* соседи лежат на разной глубине и не пересекаются */ const w = step(3.1 + (j + 1) * .2, 3.7 + (j + 1) * .22, b), late = 1 - step(2.5 + (j + 1) * .1, 3.4 + (j + 1) * .12, b); q.a = j < 0 ? 5 : lerp(12, 86, w); q.ry += j * 6 + late * 300 * j; q.y -= late * .9; q.rz += j < 0 ? 0 : -14 * w; put(razors[j < 0 ? 1 : 2], q); }
+      if (fade < 1 && b > 2.35) for (const j of [-1, 1]) { const q = { ...o }; q.x += j * sp * (1 + fade * 3); q.y += j * (tall || j < 0 ? .2 : .3) + j * fade * 1.6; q.z = (q.z || 0) - j * 34 * q.s; /* соседи лежат на разной глубине и не пересекаются */ const late = 1 - step(2.5 + (j + 1) * .1, 3.4 + (j + 1) * .12, b); q.a = Math.max(0, TRIO[j + 1].a); q.ry += j * 6 + late * 300 * j; q.y -= late * .9; q.rz -= j < 0 ? 0 : q.a * .35; put(razors[j < 0 ? 1 : 2], q); }
       o.er += mx * 26; const back = step(5.9, 6.2, b); if (back) { o.a = lerp(o.a, 0, back); o.ry = lerp(o.ry, 0, back); o.rx = lerp(o.rx, 0, back); } if (near1 > .001) { /* крупный план лезвия, пока набирают имя */ const q = near1 * near1 * (3 - 2 * near1), hw = 50 * W / H, sc = tall ? hw / 40 : Math.min(1.25, hw * 1.72 / 125), T1 = { s: sc, rz: -168, a: 180, rx: -8, ry: mx * 14 }; o.s = lerp(o.s, T1.s, q); o.a = lerp(o.a, T1.a, q); o.rz = lerp(o.rz, T1.rz, q); o.rx = lerp(o.rx, T1.rx, q); o.ry = lerp(((o.ry + 180) % 360 + 360) % 360 - 180, T1.ry, q); const an = (o.rz + o.a) * RAD; o.x = lerp(o.x, -Math.cos(an) * 80 * sc / hw, q); o.y = lerp(o.y, (tall ? .44 : .2) - Math.sin(an) * 80 * sc / 50, q); }
-      put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
+      put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (back >= 1 !== folded) { folded = back >= 1; snd.play(folded ? 'click' : 'open', .7); } }
     scene.environmentRotation.set(0, o.er * RAD * .5, o.er * RAD * .25); scene.environmentIntensity = .84 * (1 - quiet * .72); sun.intensity = .72 * (1 - quiet * .8);
     { WATER.wG.value = inA ? step(8.05 + S, 8.5 + S, a) * (1 - step(9.95 + S, 10.3 + S, a)) : 0; /* тень падает на экране вправо-вниз, как бы ни лежало лезвие */ if (WATER.wG.value) { const e = razors[0].parts.Blade.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), X = -.32, Y = .42; WATER.wL.value.set((e[0] * X + e[1] * Y) / q / WBOX[2], (e[4] * X + e[5] * Y) / q / WBOX[3]); } }
     ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN || (inZ && z < ZHIT[1]) || (inA && a >= HIT1[0] && a <= HIT2[1]); /* во время ударов тоже: спрятанная часть лезвия не просвечивает в щелях */ ground.position.z = inN || (inZ && z < 1) ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
@@ -528,12 +533,22 @@ function tick(now) {
   drawn = true; pa = a; pb = b;
 }
 
-/* ---------- звук: синтез, включается кнопкой ---------- */
-const snd = (() => { let ac = null, on = false; const env = (g, v, d) => { g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0008, ac.currentTime + d); };
-  const noise = d => { const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
-  return { toggle() { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); on = !on; if (on) this.click(.5); return on; },
-    swish(v = .6) { if (!on) return; const s = noise(.4), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.Q.value = 1.6; f.frequency.setValueAtTime(1400, ac.currentTime); f.frequency.exponentialRampToValueAtTime(7600, ac.currentTime + .22); env(g, v * .5, .36); s.connect(f).connect(g).connect(ac.destination); s.start(); },
-    click(v = .5) { if (!on) return; for (const [hz, d] of [[2350, .05], [3710, .16], [5230, .09]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = hz; env(g, v * .16, d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } } }; })();
+/* ---------- звук: media/sound.mp3, грузится только по кнопке. Куски собирает tools/sounds.py ---------- */
+const SOUND = {"slash": [0.1, 0.7], "paper": [0.92, 0.5], "paper2": [1.54, 0.34], "click": [2.0, 0.265], "open": [2.385, 0.3], "tick": [2.805, 0.048], "part": [2.973, 0.92], "zap": [4.013, 0.62], "foam": [4.753, 3.0]};
+const snd = (() => { let ac = null, out = null, buf = null, on = false, foam = null, foamT = 0; const last = {};
+  const load = () => fetch('media/sound.mp3').then(q => q.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { buf = b; if (on) api.play('click', .7); }).catch(() => {});
+  const src = (n, rate = 1) => { const s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; return s; };
+  const api = { get on() { return on && !!buf; },
+    toggle() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.connect(ac.destination); load(); } ac.resume(); on = !on; if (on) api.play('click', .7); else if (foam) foam.gain.gain.setTargetAtTime(0, ac.currentTime, .03); return on; },
+    /* один и тот же звук каждый раз чуть другой высоты, подряд чаще 45 мс не повторяется */
+    play(n, v = .6, rate = 1, pan = 0) { if (!api.on || document.hidden) return; const t = ac.currentTime; if (t - (last[n] ?? -1) < .045) return; last[n] = t; const s = src(n, rate * (.96 + Math.random() * .08)), g = ac.createGain(); g.gain.value = v; let end = g; if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); end = p; } s.connect(g); end.connect(out); s.start(t, ...SOUND[n]); },
+    /* шорох пены звучит, пока лезвие едет, громкость идёт за скоростью */
+    foam(v) { if (!api.on) return; if (!foam) { const s = src('foam'), g = ac.createGain(); g.gain.value = 0; s.loop = true; s.loopStart = SOUND.foam[0] + .01; s.loopEnd = SOUND.foam[0] + SOUND.foam[1] - .01; s.connect(g).connect(out); s.start(0, s.loopStart); foam = { gain: g, s }; } foam.gain.gain.setTargetAtTime(clamp(v) * .5, ac.currentTime, .05); foam.s.playbackRate.setTargetAtTime(.85 + clamp(v) * .35, ac.currentTime, .1); clearTimeout(foamT); foamT = setTimeout(() => foam.gain.gain.setTargetAtTime(0, ac.currentTime, .07), 90); } }; return api; })();
+/* звуки привязаны к точкам прокрутки и срабатывают в обе стороны. Быстрый прыжок по меню молчит */
+const CUES = {
+  a: [[HIT1[0] + .06, 'slash', .9, 1, .5], [HIT2[0] + .12, 'slash', .85, 1.12, -.5], [2.3, 'part', .6], [4.39, 'click', .8, .9], [5.42, 'click', .5, 1.1], [5.62, 'slash', .45, 1.25], [5.93, 'open', .8], [6.95, 'open', .4, .85], [8.42, 'click', .7], [8.98, 'part', .3, 1.3], ...Array.from({ length: 11 }, (_, i) => [3.4 + (i + 1) / 12, 'tick', .3, 1 + i * .02])],
+  n: PASS.map(([t0], i) => [t0 + .12, i ? 'paper' : 'paper2', .5, 1 + i * .05, i ? .3 : -.3]), b: [[.42, 'paper', .7, .9], [1, 'part', .5]], z: [[ZHIT[0] + .08, 'slash', .8, .95, .5], [ZHIT[0] + .2, 'paper', .55, .85], [.98, 'part', .8, .9], [1.62, 'open', .6]] };
+const cueAt = {}; function cues(k, v) { const p = cueAt[k]; cueAt[k] = v; if (p === undefined || !snd.on || Math.abs(v - p) > .9) return; for (const [t, n, vol, rate, pan] of CUES[k]) if ((p < t) !== (v < t)) snd.play(n, vol, rate, v < p ? -(pan || 0) : pan); }
 $('#snd').addEventListener('click', e => { try { e.currentTarget.setAttribute('aria-pressed', snd.toggle()); } catch (x) {} });
 
 /* ---------- разделы: подчёркивание в меню и звуки на переходах ---------- */
@@ -543,28 +558,29 @@ let chap = -1;
 function path() {
   const y = sy;
   let i = 0; while (i < chapters.length - 1 && y >= chapters[i + 1][1]() - H * .45) i++;
-  if (i !== chap) { const first = chap < 0; chap = i; if (!first && (i === 1 || i === 3)) snd.swish(.8); if (!first && i === 4) snd.click(.6);
+  if (i !== chap) { chap = i;
     $$('nav a').forEach(a => a.classList.toggle('on', +a.dataset.ch === i)); }
 }
 
 /* ---------- отделка: четыре цвета, сайт перекрашивается следом ---------- */
 const HUES = [['#b5c492', [1, 1, 1], [1, 1, 1]], ['#dcd4c2', [1.95, 1.55, 2.2], [1.12, .99, 1.42]], ['#8d9389', [.115, .1, .17], [.5, .45, .66]], ['#e07b52', [1.5, .4, .28], [1.45, .86, 1.0]]]; let accent = HUES[0][0], hueT = 0;
-$$('.hues input').forEach(e => e.addEventListener('change', () => { const [css, p, m] = HUES[+e.value]; accent = css; paintSheet(); document.documentElement.style.setProperty('--pist', css); if (TINT.uS.value > 900) { TINT.uA.value.copy(TINT.uB.value); TINT.mA.value.copy(TINT.mB.value); } TINT.uB.value.set(...p); TINT.mB.value.set(...m); const from = performance.now(), id = ++hueT; snd.swish(.7);
+$$('.hues input').forEach(e => e.addEventListener('change', () => { const [css, p, m] = HUES[+e.value]; accent = css; paintSheet(); document.documentElement.style.setProperty('--pist', css); if (TINT.uS.value > 900) { TINT.uA.value.copy(TINT.uB.value); TINT.mA.value.copy(TINT.mB.value); } TINT.uB.value.set(...p); TINT.mB.value.set(...m); const from = performance.now(), id = ++hueT; snd.play('part', .5, 1.4);
   const run = now => { if (id !== hueT) return; const k = calm ? 1 : clamp((now - from) / 760); TINT.uS.value = k >= 1 ? 999 : lerp(-22, 146, k * k * (3 - 2 * k)); dirty = true; if (k < 1) requestAnimationFrame(run); else TINT.uA.value.copy(TINT.uB.value), TINT.mA.value.copy(TINT.mB.value); }; run(from); }));
 
 /* ---------- гравировка: печатаешь имя, луч врезает его в лезвие ---------- */
 const engIn = $('#eng'); let near1 = 0, engOn = false, engOff = 0;
 function engrave() { const g = engCv.getContext('2d'), df = getComputedStyle(document.documentElement).getPropertyValue('--df').trim(); g.clearRect(0, 0, 1024, 256); let px = 172; g.font = `500 ${px}px ${df},Astra,Arial`; g.fontKerning = 'normal'; const w = g.measureText(name).width; if (w > 990) { px *= 990 / w; g.font = `500 ${px}px ${df},Astra,Arial`; } g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(name, 14, 128 + px * .36); ENG.eT.value.needsUpdate = true;
   engEnd = name ? EBOX[0] + (Math.min(w, 990) + 34) / 1024 * EBOX[2] : EBOX[0]; ENG.eF.value = Math.min(ENG.eF.value || EBOX[0], engEnd); if (calm) ENG.eF.value = engEnd + 9; dirty = true; }
-engIn.addEventListener('input', () => { const v = engIn.value.toUpperCase().trim(); if (v.length < name.length || !v.startsWith(name)) ENG.eF.value = v.startsWith(name.slice(0, v.length)) ? 999 : EBOX[0]; else snd.click(.15); name = v; engrave(); });
-engIn.addEventListener('focus', () => { engOn = true; clearTimeout(engOff); dirty = true; }); engIn.addEventListener('blur', () => { engOff = setTimeout(() => { engOn = false; dirty = true; }, 350); }); engIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); snd.click(.8); setTimeout(() => engIn.blur(), 900); } });
+const setName = v => { name = v; engrave(); };
+engIn.addEventListener('input', () => { const v = engIn.value.toUpperCase().trim(); if (v.length < name.length || !v.startsWith(name)) ENG.eF.value = v.startsWith(name.slice(0, v.length)) ? 999 : EBOX[0]; else if (v !== name) snd.play('zap', .5, 1.1); setName(v); });
+engIn.addEventListener('focus', () => { engOn = true; clearTimeout(engOff); dirty = true; }); engIn.addEventListener('blur', () => { engOff = setTimeout(() => { engOn = false; dirty = true; }, 350); }); engIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); snd.play('click', .7); setTimeout(() => engIn.blur(), 900); } });
 /* каждый кадр: луч догоняет конец надписи, модель подъезжает и отъезжает */
 function engStep() { const want = engOn && live ? 1 : 0; if (Math.abs(near1 - want) > .002) { near1 = calm ? want : lerp(near1, want, .09); dirty = true; } else near1 = want; const end = engEnd + 9, u = ENG.eF; if (name && u.value < end) { u.value = Math.min(end, u.value + .5); ENG.eH.value = 1; dirty = true; } else ENG.eH.value = 0; }
 
 /* ---------- телефон в руке: наклон двигает свет, взмах раскрывает ---------- */
 if (matchMedia('(pointer:coarse)').matches && !calm) { let g0 = null, b0 = 0, shook = 0; const tiltBtn = $('#tilt');
   const listen = () => { addEventListener('deviceorientation', e => { if (e.gamma == null) return; if (g0 === null) { g0 = e.gamma; b0 = e.beta; } g0 = lerp(g0, e.gamma, .004); b0 = lerp(b0, e.beta, .004); tx = clamp((e.gamma - g0) / 24, -1.3, 1.3); ty = clamp((e.beta - b0) / 24, -1.3, 1.3); if (live) { yaw = lerp(yaw, tx * 34, .2); dirty = true; } });
-    addEventListener('devicemotion', e => { const q = e.acceleration; if (!q || !live) return; const v = Math.hypot(q.x || 0, q.y || 0, q.z || 0), now = performance.now(); if (v > 16 && now - shook > 700) { shook = now; const to = hand > 90 ? 0 : 180; open.value = to; setOpen(to); snd.swish(.8); setTimeout(() => snd.click(.8), 180); } }); $('#hint').textContent = 'Наклони телефон или резко взмахни им'; };
+    addEventListener('devicemotion', e => { const q = e.acceleration; if (!q || !live) return; const v = Math.hypot(q.x || 0, q.y || 0, q.z || 0), now = performance.now(); if (v > 16 && now - shook > 700) { shook = now; const to = hand > 90 ? 0 : 180; open.value = to; setOpen(to); snd.play('slash', .7); setTimeout(() => snd.play('click', .8), 180); } }); $('#hint').textContent = 'Наклони телефон или резко взмахни им'; };
   if (window.DeviceOrientationEvent?.requestPermission) { tiltBtn.hidden = false; tiltBtn.addEventListener('click', async () => { try { if (await DeviceOrientationEvent.requestPermission() === 'granted') { await window.DeviceMotionEvent?.requestPermission?.(); listen(); } } catch (e) {} tiltBtn.hidden = true; }); }
   else if (window.DeviceOrientationEvent) addEventListener('deviceorientation', function first(e) { if (e.gamma == null) return; removeEventListener('deviceorientation', first); listen(); }); }
 
@@ -600,7 +616,7 @@ function wet() {
 
 /* ---------- управление моделью ---------- */
 const scale = $('#scale'); scale.innerHTML = '<i></i>'.repeat(37); const marks = [...scale.children];
-const setOpen = v => { hand = +v; marks.forEach((e, i) => { const d = Math.abs(i * 180 / (marks.length - 1) - v), n = Math.exp(-d * d / 420); e.style.height = 9 + n * 26 + 'px'; e.style.opacity = i * 180 / (marks.length - 1) <= v ? .95 : .35; }); if (Math.floor(v / 15) !== Math.floor(hand / 15)) snd.click(.12); openv.textContent = v + '°'; dirty = true; };
+const setOpen = v => { const was = hand; hand = +v; marks.forEach((e, i) => { const d = Math.abs(i * 180 / (marks.length - 1) - v), n = Math.exp(-d * d / 420); e.style.height = 9 + n * 26 + 'px'; e.style.opacity = i * 180 / (marks.length - 1) <= v ? .95 : .35; }); if (Math.floor(v / 5) !== Math.floor(was / 5)) snd.play('tick', .4, .9 + v / 600); if (was !== hand && (hand === 0 || hand === 180)) snd.play('click', .7); openv.textContent = v + '°'; dirty = true; };
 open.addEventListener('input', () => setOpen(open.value)); setOpen(open.value);
 let last = null;
 slotB.addEventListener('pointerdown', e => { if (!live) return; held = true; last = [e.clientX, e.clientY]; slotB.setPointerCapture(e.pointerId); });
@@ -638,7 +654,7 @@ function slash(p) { /* пока указатель внутри куска, по
   aim = p; dirty = true; trail.push([p[0], p[1], performance.now()]); if (!prev) { prev = p; for (const q of pieces) q.in = null; return; }
   if (Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 2 && !mending) { const out = []; let did = false; const n = Math.ceil(Math.hypot(p[0] - prev[0], p[1] - prev[1]) / 10);
     for (const q of pieces) { let res = null; for (let i = 1; i <= n && !res; i++) { const w = [lerp(prev[0], p[0], i / n), lerp(prev[1], p[1], i / n)], l = local(q, w), is = !q.fall && inside(q.P, l); if (is && !q.in) q.in = l; else if (!is && q.in) { if (Math.hypot(l[0] - q.in[0], l[1] - q.in[1]) > 34 && pieces.length + out.length < 170) res = chop(q, q.in, l); q.in = null; } } if (res) { out.push(...res); did = true; } else out.push(q); }
-    pieces = out; if (did) { cuts++; sec.classList.add('cutted'); snd.swish(.35); cutsEl.textContent = cuts + ' ' + cutWord(cuts); wake(); } }
+    pieces = out; if (did) { cuts++; sec.classList.add('cutted'); snd.play('paper2', .55, 1.1); cutsEl.textContent = cuts + ' ' + cutWord(cuts); wake(); } }
   prev = p; wake();
 }
 const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -668,14 +684,18 @@ const dlg = $('#poster'); let posterUrl = '', posterBlob = null;
 function makePoster() { const Q = document.createElement('canvas'), PW = Q.width = 1080, PH = Q.height = 1920, g = Q.getContext('2d'), df = getComputedStyle(document.documentElement).getPropertyValue('--df').trim(); g.fillStyle = accent; g.fillRect(0, 0, PW, PH);
   /* осколки набираются заново шрифтом, поэтому на плакате они резкие */
   const vis = pieces.filter(q => q.y < CH * .6 && q.c[1] + q.y < CH * .95), pts = vis.flatMap(q => { const ca = Math.cos(q.r), sa = Math.sin(q.r); return q.P.map(([X, Y]) => { X -= q.c[0]; Y -= q.c[1]; return [q.c[0] + q.x + X * ca - Y * sa, q.c[1] + q.y + X * sa + Y * ca]; }); });
-  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.min(970 / (x1 - x0), 640 / (y1 - y0)), num = String(cuts); g.save(); g.translate(PW / 2, 560); g.scale(z, z); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); g.fillStyle = INK;
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), z = Math.min(970 / (x1 - x0), 640 / (y1 - y0)), num = String(cuts); g.save(); g.translate(PW / 2, name ? 660 : 560); g.scale(z, z); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); g.fillStyle = INK;
   for (const q of vis) { g.save(); g.translate(q.c[0] + q.x, q.c[1] + q.y); g.rotate(q.r); g.translate(-q.c[0], -q.c[1]); g.beginPath(); q.P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip(); g.font = `500 ${q.l.f}px ${df},Astra,Arial`; g.fillText(q.l.t, q.l.tx, q.l.y + q.l.h * .77); g.restore(); } g.restore();
   g.fillStyle = INK; g.font = `500 ${num.length > 2 ? 520 : 720}px ${df},Astra,Arial`; g.textBaseline = 'alphabetic'; const nm = g.measureText(num); g.fillText(num, 64 - nm.actualBoundingBoxLeft * -1 - 0, 1800); const nw = nm.width;
-  g.font = '500 52px Astra,Arial'; g.fillText('MNTS', 64, 128); g.textAlign = 'right'; if (name) g.fillText(name, PW - 64, 128); g.fillText(cutWord(cuts), PW - 64, 1800); g.textAlign = 'left';
+  g.font = '500 52px Astra,Arial'; if (!name) g.fillText('MNTS', 64, 128); else { /* имя во всю ширину, короткое не крупнее 250 */ g.font = `500 100px ${df},Astra,Arial`; const w = g.measureText(name), k = Math.min(250, 95200 / w.width); g.font = `500 ${k}px ${df},Astra,Arial`; g.fillText(name, 64, 84 + w.actualBoundingBoxAscent * k / 100); g.font = '500 52px Astra,Arial'; } g.textAlign = 'right'; g.fillText(cutWord(cuts), PW - 64, 1800); g.textAlign = 'left';
   if (renderer) { const keep = [W, H, tall]; renderer.setPixelRatio(1); renderer.setSize(PW, PH, false); cam.aspect = PW / PH; cam.updateProjectionMatrix(); W = PW; H = PH; slit(9); wall.visible = false; ground.position.z = -16; put(razors[0], { x: .62, y: -.42, s: .3, rx: -10, ry: 16, rz: 118, a: 122, e: 0 }); razors[1].root.visible = razors[2].root.visible = froth.visible = false; ground.visible = true; ground.material.opacity = .28; razors[0].root.updateMatrixWorld(true); lamp(razors[0], { s: .3 }); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); g.drawImage(renderer.domElement, 0, 0); [W, H, tall] = keep; size(); tick(performance.now()); }
   return Q; }
 const cutWord = n => { const e = n % 10, h = n % 100; return e === 1 && h !== 11 ? 'срез' : e > 1 && e < 5 && (h < 12 || h > 14) ? 'среза' : 'срезов'; };
-$('#post').addEventListener('click', () => { const Q = makePoster(); Q.toBlob(b => { URL.revokeObjectURL(posterUrl); posterBlob = b; posterUrl = URL.createObjectURL(b); $('img', dlg).src = posterUrl; dlg.showModal(); }, 'image/png'); });
+const who = $('#who'); let whoT = 0;
+const printPoster = then => makePoster().toBlob(b => { URL.revokeObjectURL(posterUrl); posterBlob = b; posterUrl = URL.createObjectURL(b); $('img', dlg).src = posterUrl; then?.(); }, 'image/png');
+$('#post').addEventListener('click', () => { who.value = name; printPoster(() => { if (!dlg.open) dlg.showModal(); snd.play('part', .5, 1.2); }); });
+/* имя с плаката остаётся и в гравировке на лезвии */
+who.addEventListener('input', () => { const v = who.value.toUpperCase().trim(); if (v === name) return; engIn.value = who.value; setName(v); snd.play('tick', .4); clearTimeout(whoT); whoT = setTimeout(() => printPoster(), 260); }); who.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); who.blur(); } });
 $('#shut').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 $('#save').addEventListener('click', async () => { const f = new File([posterBlob], `mantis-${cuts}.png`, { type: 'image/png' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = posterUrl; a.download = f.name; a.click(); });
 /* первый срез показываем сами, когда камера вышла из оси */
