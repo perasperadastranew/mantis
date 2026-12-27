@@ -146,11 +146,24 @@ input[type=range]::-moz-range-thumb{width:8px;height:36px;border:0;border-radius
 input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px #1d211a,0 0 0 7px var(--fg)}
 
 #poster{position:fixed;inset:0;margin:auto;width:min(92vw,calc((100svh - 130px)*.5625));border:0;padding:0;background:none;overflow:visible;max-width:none;max-height:none}#poster::backdrop{background:#0d0f0ae0}#poster img{display:block;width:100%;aspect-ratio:9/16}#poster div{display:flex;justify-content:center;gap:10px;margin-top:16px}
-.gone{position:relative;margin-top:clamp(40px,6vw,110px);height:var(--gh,20vw);font-family:var(--df);line-height:.86;color:#2f3829}.gone b{position:absolute;left:0;bottom:calc(var(--bl,.1)*-1em);font-weight:500;white-space:nowrap}
-footer{overflow:hidden;position:relative;z-index:3;background:var(--deep);color:var(--fg);padding:clamp(56px,8vw,140px) var(--m) var(--m)}
-.fin{display:flex;justify-content:space-between;align-items:center;font-size:calc(clamp(30px,7.6vw,142px)*var(--z));gap:20px;transition:color .25s}
-.fin svg{width:.72em;flex:none;fill:none;stroke:currentColor;stroke-width:6;transition:transform .45s var(--soft)}.fin:hover{color:var(--pist)}.fin:hover svg{transform:translate(8%,-8%)}
-.cred{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px;margin-top:40px;color:#b0b5a0}.cred p{max-width:22em}.cred a{color:var(--fg);align-self:start;padding-top:0}
+
+
+/* свет за бритвой в тёмных сценах: едет следом за ней и вспыхивает на броске */
+#lume{position:absolute;left:50%;top:50%;width:150vh;height:120vh;margin:-60vh 0 0 -75vh;background:radial-gradient(closest-side,#5d6549,#4a513b 30%,#343a2b 62%,transparent);opacity:0;will-change:transform,opacity}
+
+/* финал */
+.z{height:300lvh;z-index:3;color:var(--ink)}.z .pin{background:var(--paper)}
+.gone{position:absolute;inset:0;pointer-events:none;isolation:isolate;color:#e4e8d4;will-change:transform}
+.gone::before{content:'';position:absolute;z-index:-1;inset:-20%;background:radial-gradient(44% 34% at 50% 50%,#2f3829,var(--deep))}
+.gone b{position:absolute;left:var(--m);right:0;top:50%;font:500 min((100vw - 2*var(--m))*.2868,62lvh)/.8 var(--df),Astra,Arial;letter-spacing:0;text-transform:uppercase;white-space:nowrap;transform:translateY(-50%)}
+.fin{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--mb) - .06em);display:flex;align-items:baseline;gap:.26em;font-size:calc(min(9.4vw,24lvh)*var(--z));line-height:.92}
+.fin .sl{--o:0!important;transition:--k .3s var(--soft)}
+.fin svg{width:.66em;height:.66em;margin-left:auto;align-self:center;flex:none;overflow:hidden;fill:none;stroke:currentColor;stroke-width:6}
+.fin path{transform:translate(calc(var(--k)*-72px),calc(var(--k)*72px));transition:transform .3s var(--soft)}
+@media(hover:hover){.fin:hover .sl{--k:.1}.fin:hover path{transform:translate(4px,-4px)}}.fin:focus-visible .sl{--k:.1}
+.cred{position:absolute;left:var(--m);right:var(--m);top:104px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:24px}.cred p{max-width:22em}
+@media(max-width:760px){.gone b{font-size:calc((100vw - 2*var(--m))*.462);line-height:.78}.gone b span{display:block}
+.fin{font-size:calc(14.5vw*var(--z));flex-wrap:wrap;gap:0 .2em;line-height:1.05}.fin .sl:first-child{flex:0 0 100%}.cred{top:78px;grid-template-columns:1fr;gap:10px}.cred a{padding:10px 0}}
 
 /* без WebGL: кадр растворён в фоне, слово и кнопка остаются видны */
 .nogl .slot{background:url(media/clip3.jpg) 66% 34%/auto 66% no-repeat;mix-blend-mode:lighten;filter:brightness(.98) contrast(1.12);-webkit-mask:radial-gradient(46vh 40vh at 62% 40%,#000 55%,transparent 98%);mask:radial-gradient(46vh 40vh at 62% 40%,#000 55%,transparent 98%)}
@@ -168,12 +181,11 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 
 .trio{font-size:calc(7.4vw*var(--z))}.corners b{font-size:calc(25vw*var(--z))}.corners b:nth-child(1),.corners b:nth-child(2){top:calc(78px + var(--bc,0)*1em)}.corners b:nth-child(3),.corners b:nth-child(4){bottom:calc(258px + var(--bar) - var(--bc,0)*1em)}
 .ctrl{width:calc(100% - 2*var(--m))}
-.cred{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* загрузка: тексты следующих сцен ждут скрипта, на обложке растёт линия будущего надреза */
-.wait :is(.front,.say,.count,.film,.trio,.corners,.un){visibility:hidden}
+.wait :is(.last,.front,.say,.count,.film,.trio,.corners,.un){visibility:hidden}
 #load{position:absolute;right:-4%;top:46%;width:108%;height:2px;background:#eef0e4;transform-origin:100% 50%;transform:rotate(-8deg) scaleX(0);transition:transform .7s var(--soft)}
 .wait #load{transform:rotate(-8deg) scaleX(var(--load));transition:transform 2.4s var(--soft)}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}

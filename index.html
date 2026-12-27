@@ -47,6 +47,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
       <h2 class="say" data-r="2.2 2.55 2.9 3.2"><span class="sl">Один жест,</span><span class="sl">и&nbsp;форма</span><span class="sl">меняется</span></h2>
     </div>
     <canvas id="fx" aria-hidden="true"></canvas>
+    <i id="lume" aria-hidden="true"></i>
     <div class="layer count" aria-hidden="true"><b id="deg">0°</b></div>
     <!-- тёмный лист, который режет бритва. Нижняя половина создаётся копией -->
     <div class="layer half" id="up">
@@ -114,7 +115,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
 <section id="foam" class="stage f" aria-label="Бритьё">
   <div class="pin">
     <p class="bare" aria-hidden="true"><b>Гладко</b></p>
-    <p class="note n4">Листай, и&nbsp;бритва снимет пену сама. Или проведи по&nbsp;ней&nbsp;рукой.</p>
+    <p class="note n4">Листай, и&nbsp;бритва снимет пену сама. Или&nbsp;проведи по&nbsp;ней&nbsp;рукой.</p>
     <div class="slot" id="slotF"></div>
     <button class="btn dark" id="suds"><span data-t="Намылить снова">Намылить снова</span></button>
   </div>
@@ -152,14 +153,20 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
 </section>
 </main>
 
-<footer>
-  <a class="fin" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sh" data-t="Смотреть кейс">Смотреть кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
-  <div class="gone" aria-hidden="true"><b>MANTIS</b><b>MANTIS</b></div>
-  <div class="cred">
-    <p>Концепт, ролики и&nbsp;идея формы: Никита&nbsp;Крыщенко</p>
-    <p>Сайт: Perasperadastra</p>
-    <p>Mantis — концепт, в&nbsp;продаже его нет. Размеры сняты с&nbsp;3D-модели.</p>
-    <a href="#start" data-go="0"><span class="sh" data-t="Наверх">Наверх</span></a>
+<!-- финал: бритва разрезает само слово, под ним последний лист -->
+<footer class="stage z" id="end">
+  <div class="pin">
+    <div class="last">
+      <div class="cred" data-r="1.5 1.8 9 10">
+        <p>Концепт, ролики и&nbsp;идея формы: Никита&nbsp;Крыщенко</p>
+        <p>Сайт: Perasperadastra</p>
+        <p>Mantis — концепт, в&nbsp;продаже его нет. Размеры сняты с&nbsp;3D-модели.</p>
+        <a href="#start" data-go="0">Наверх</a>
+      </div>
+      <a class="fin" data-r="1.2 1.6 9 10" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki" aria-label="Смотреть кейс"><span class="sl">Смотреть</span><span class="sl">кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
+    </div>
+    <div class="gone" aria-hidden="true"><b><span>Man</span><span>tis</span></b></div>
+    <div class="slot" id="slotZ"></div>
   </div>
 </footer>
 <dialog id="poster" aria-label="Плакат из твоих срезов">

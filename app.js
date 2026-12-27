@@ -14,10 +14,10 @@ $$('.word span').forEach((e, i) => e.style.setProperty('--i', i % 6));
 $$('.sl,.btn span,.sh').forEach(e => e.dataset.t = e.textContent);
 /* мелкий текст открывается строками из-под маски: каждое слово в своём окне, номер строки считаем после переноса */
 const leadLines = $('#up .lead').innerHTML.replace(/&nbsp;/g, '\u00a0').split(/<br\s*\/?>/); /* строки берём из разметки: у спрятанного листа innerText пустой */
-const words = $$('.note[data-r],.parts dt,.parts dd').map(e => { const t = e.textContent; e.textContent = ''; return t.split(' ').map((w, i) => { if (i) e.append(' '); const o = document.createElement('span'), q = document.createElement('i'); o.className = 'w'; q.textContent = w; o.append(q); e.append(o); return o; }); });
+const words = $$('.note[data-r],.parts dt,.parts dd,.cred p,.cred a').map(e => { const t = e.textContent; e.textContent = ''; return t.split(' ').map((w, i) => { if (i) e.append(' '); const o = document.createElement('span'), q = document.createElement('i'); o.className = 'w'; q.textContent = w; o.append(q); e.append(o); return o; }); });
 const lineUp = () => { for (const l of words) { let y = null, n = -1; for (const o of l) { if (y === null || Math.abs(o.offsetTop - y) > 4) { y = o.offsetTop; n++; } o.style.setProperty('--l', Math.min(n, 5)); } } };
 const ranged = r => $$('[data-r]', r).map(e => ({ e, r: e.dataset.r.split(' ').map(Number) }));
-const RA = ranged($('.a')), RB = ranged($('.b'));
+const RA = ranged($('.a')), RB = ranged($('.b')), RZ = ranged($('.z'));
 const setRange = (list, p) => { for (const { e, r } of list) {
   const k = p < r[1] ? 1 - step(r[0], r[1], p) : step(r[2], r[3], p);
   e.style.setProperty('--k', k.toFixed(3)); e.style.visibility = k > .995 ? 'hidden' : 'visible'; } };
@@ -439,6 +439,31 @@ function films(b) {
   if (st !== filmState) { filmState = st; const on = (v, y) => y ? v.play().catch(() => {}) : v.pause(); on(clip, st === 'one' || st === 'all'); pans.forEach(e => on(e.firstElementChild, st === 'two' || st === 'all')); }
 }
 
+/* ---------- финал: последний срез проходит по слову ---------- */
+const Z = $('.z'), slotZ = $('#slotZ'), lume = $('#lume'), ends = (() => { const e = $('.gone'), q = e.cloneNode(true); e.after(q); return [e, q]; })();
+const ZHIT = [.22, .92], cutZ = () => tall ? 197 : 188, sZ = () => tall ? .34 : .56 * Math.max(.75, fit());
+/* край слова, ход лезвия и точка, до которой лист уже разрезан */
+const zU = () => { const hw = 50 * W / H / Math.abs(Math.cos(cutZ() * RAD)), s = sZ(); return [-hw - 15 * s - 3, hw + 34 * s + 3]; };
+const zTip = z => lerp(...zU(), lin(...ZHIT, z)) + 12 * sZ() - 4;
+let zSwish = false;
+function endPose(z) { const [t0, t1] = ZHIT;
+  if (z < t1) return { ...stab(lerp(...zU(), lin(t0, t1, z)), cutZ(), sZ(), 0, swing(0, lin(t0, t1, z))), er: 440 + z * 60, off: z <= t0 };
+  const k = 1 - Math.pow(1 - lin(1.15, 1.75, z), 3), v = lin(1.4, 1.95, z), P = tall ? { x: -.62, y: -.33, s: .3, rz: 22 } : { x: -.24, y: -.24, s: .54 * fit(), rz: 3 };
+  return { ...P, y: P.y + (1 - k) * 2.6, rx: (1 - k) * 200, ry: (1 - k) * -70, rz: P.rz - (1 - k) * 60, a: 28 * step(0, 1, v), e: 0, sh: .22 * k, er: 160 + z * 60, off: z < 1.15 }; }
+function finale(z) { setRange(RZ, z); const on = z > ZHIT[0] && z < ZHIT[1]; if (on !== zSwish) { zSwish = on; if (on) snd.swish(.8); }
+  const u = H / 100, d = cutZ() * RAD, dx = Math.cos(d), dy = -Math.sin(d), T = calm ? (z > .5 ? 999 : -999) : zTip(z), far = Math.hypot(W, H), at = (q, o = 0) => [W / 2 + dx * q + dy * o, H / 2 + dy * q - dx * o];
+  /* o > 0 — ниже линии. За кромкой края расходятся клином, перед ней лист целый */
+  const tip = clamp(T * u, -far, far), open = z <= ZHIT[0] ? 0 : Math.min(1, (tip + far * .6) / far) * H * .012, m = Math.pow(lin(.9, 1.5, z), 2) * (3 - 2 * lin(.9, 1.5, z));
+  ends.forEach((e, i) => { const s = i ? 1 : -1, st = e.style; st.visibility = m >= 1 ? 'hidden' : 'visible'; const a = at(-far, s * open), b = at(tip, i ? -1 : 0), c = at(far, i ? -1 : 0), p = at(far, s * far * 1.5), q = at(-far, s * far * 1.5);
+    st.clipPath = z <= ZHIT[0] ? (i ? 'inset(100%)' : 'none') : `polygon(${[a, b, c, p, q].map(w => w.map(v => v.toFixed(1) + 'px').join(' ')).join(',')})`;
+    st.transform = m ? `translate(${(s * m * W * .04).toFixed(1)}px,${(s * m * H * .86).toFixed(1)}px) rotate(${(s * m * 7).toFixed(2)}deg)` : 'none'; }); }
+function endBits(z) { if (calm || z < ZHIT[0] || z > 1.3) return; const [u0, u1] = zU(), d = cutZ() * RAD, k = H / 100, off = 12 * sZ() - 4, dir = [Math.cos(d), -Math.sin(d)], hw = 50 * W / H, at = q => { const u = lerp(-hw, hw, q); return { x: W / 2 + u * dir[0] * k, y: H / 2 + u * dir[1] * k, t: lerp(...ZHIT, (u - off - u0) / (u1 - u0)) }; };
+  BITS.draw(oc, 'sparks', { at, t: z, dir, up: [0, -1], H, k: H / 900, L: 1 }, 40);
+  const g = lin(at(0).t, at(0).t + .22, z); if (g > 0 && g < 1) { const q = at(0); flare(q.x, q.y, Math.atan2(dir[1], dir[0]), 1 - g, H * .22); } }
+/* свет в тёмных сценах */
+function glow(a) { const w = step(4.7, 5.3, a) * (1 - step(9.9 + S, 10.2 + S, a)); lume.style.visibility = w > .01 ? 'visible' : 'hidden'; if (w <= .01) return;
+  const [x, y] = px(razors[0], 'Body', 45, 0, 0), hit = step(5.5, 5.75, a) * (1 - step(5.8, 6.5, a)); lume.style.opacity = (w * (.62 + .38 * hit)).toFixed(3); lume.style.transform = `translate(${(clamp(x, 0, W) - W / 2).toFixed(1)}px,${(clamp(y, 0, H) - H / 2).toFixed(1)}px) scale(${((tall ? .72 : 1) * (1 + hit * .35)).toFixed(3)})`; }
+
 /* ---------- кадр ---------- */
 const A = $('.a'), B = $('.b'), canvas = $('#gl'), slotA = $('#slotA'), slotB = $('#slotB'), corners = $('.corners'), open = $('#open'), openv = $('#openv');
 const pinA = $('.a .pin'); let passed = false, sy = scrollY, pa = -9, pb = -9, mx = 0, my = 0, tx = 0, ty = 0, intro = calm ? 1 : 0, t0 = 0, dirty = true, hand = 58, yaw = 0, pitch = 0, vyaw = 0, held = false, live = false, handA = 58;
@@ -461,7 +486,7 @@ function tick(now) {
   if ((filmState === 'one' || filmState === 'all') && clip.readyState > 1) paintClip(clip);
   const past = scrollY >= A.offsetTop + (END + PRE) * H - 1; if (past !== passed) { passed = past; pinA.style.opacity = past ? 0 : 1; pinA.inert = past; if (past) firstCut(); dirty = true; }
   const a = (sy - A.offsetTop) / H - PRE, b = (sy - B.offsetTop) / H, vel = calm ? 0 : clamp((scrollY - sy) / H, -.6, .6), inA = a < END && !past, n = (sy - N.offsetTop) / H, inB = b > -1.05 && past && sy < B.offsetTop + B.offsetHeight;
-  const f = (sy - F.offsetTop) / H, inF = past && !inB && f > -1.05 && b <= -1.05, inN = past && !inB && !inF && n > -.35, inS = past && !inB && !inF && !inN;
+  const f = (sy - F.offsetTop) / H, inF = past && !inB && f > -1.05 && b <= -1.05, inN = past && !inB && !inF && sy < F.offsetTop && n > -.35, z = (sy - Z.offsetTop) / H, inZ = past && z >= 0, inS = past && !inB && !inF && !inN && !inZ;
   if (intro < 1) { intro = clamp((now - t0) / 2300); dirty = true; }
   const px0 = mx, py0 = my; if (!calm) { const g = fine || live ? 1 : .3; mx = lerp(mx, tx * g, .07); my = lerp(my, ty * g, .07); }
   const moved = Math.abs(mx - px0) + Math.abs(my - py0) > .0004;
@@ -474,7 +499,8 @@ function tick(now) {
   else if (inF) { if (!clips) { clips = true; for (const v of [clip, ...pans.map(e => e.firstElementChild)]) { v.preload = 'auto'; v.load(); } } if (canvas.parentNode !== slotF) slotF.append(canvas, over); }
   else if (inN) { if (canvas.parentNode !== slotN) slotN.append(canvas, over); rows(n); }
   else if (inB) { if (canvas.parentNode !== slotB) slotB.append(canvas, over); setRange(RB, b); films(b); corners.style.setProperty('--k', Math.max(1 - step(4.3, 4.85, b), near1).toFixed(3)); const l = b > 4.75 && b < 6.05; if (l !== live) { live = l; B.classList.toggle('live', l); } }
-  if (razors.length && (inA || inB || inN || inS || inF)) {
+  if (z > -1.1) { finale(z); if (inZ && canvas.parentNode !== slotZ) slotZ.append(canvas, over); }
+  if (razors.length && (inA || inB || inN || inS || inF || inZ)) {
     razors[1].root.visible = razors[2].root.visible = false;
     let o; froth.visible = false; if (!inA) { slit(9); section(0); quiet = 0; }
     if (inA) { o = pose(KA, Math.max(0, a)); if (intro < 1 && a < .6) { /* появление: взлетает снизу сложенной, чуть проскакивает место, оседает и раскрывается с пружиной */
@@ -483,8 +509,9 @@ function tick(now) {
       const w = (1 - step(.35, .85, a)) + step(6.8, 7.2, a) * (1 - step(9.7 + S, 10 + S, a)); o.rx += vel * 60 * w; o.ry += mx * 9 * w; o.a += mx * 13 * (1 - step(.25, .7, a)); o.rx += my * 7 * w; o.er += mx * 26;
       if (tall) o.s *= 1 - bar * step(2.3, 2.8, a) * (1 - step(9 + S, 9.7 + S, a)); /* на телефоне под адресной строкой запас: модель меньше на его долю */
       strike(o, a); if (!tall) o.y += .38 * step(.3, .56, a) * (1 - step(.58, .7, a)); /* на подлёте проходит выше слова */ if (a > .2 && a < 3) o.z += 24 * cutS() * (step(.2, .7, a) - step(1, 1.07, a) + step(2.2, 2.32, a) * (1 - step(2.42, 2.9, a))); /* висит над экраном, втыкается, проходит, выходит */
-      put(razors[0], o); burst(a, o.a); wipe(); shavings(a); drawA(a, o); hud(razors[0], o, step(0, .12, a) * (1 - step(.28, .42, a))); silence(a); if (sheet) slit(a); section(a, o); seam(); }
+      put(razors[0], o); burst(a, o.a); wipe(); shavings(a); drawA(a, o); hud(razors[0], o, step(0, .12, a) * (1 - step(.28, .42, a))); silence(a); if (sheet) slit(a); section(a, o); seam(); glow(a); }
     else if (inS || inF) { burst(0, 0); o = inS ? knife() : shave(f); o.er += mx * 26; put(razors[0], o); wipe(); }
+    else if (inZ) { burst(0, 0); o = endPose(z); if (z > 1.1) { o.ry += mx * 16; o.rx += my * 10; } o.er += mx * 26; put(razors[0], o); wipe(); endBits(z); }
     else if (inN) { burst(0, 0); o = rowPose(n); o.er += mx * 26; put(razors[0], o); wipe(); }
     else { burst(0, 0); o = pose(KB, b); const f = step(4.2, 4.85, b), sp = .52, fade = step(4.15, 4.7, b); if (b > 3) o.rx += vel * 60 * (1 - f);
       if (f > 0) { o.a = lerp(o.a, handA + (180 - handA) * 0, f); const sway = f; o.ry += yaw * sway; o.rx = clamp(o.rx + pitch * sway, -80, 80); if (!tall) o.s *= lerp(1, .94, f); o.rz = lerp(o.rz, 90 - o.a / 2, f); o.y = lerp(o.y, (tall ? -.14 : -.3) + clamp((o.a - 60) / 120) * (tall ? .22 : .42), f); }
@@ -495,7 +522,7 @@ function tick(now) {
       put(razors[0], o); wipe(); hud(razors[0], o, step(4.85, 5.15, b) * (1 - back) * (1 - near1)); if (back >= 1 !== folded) { folded = back >= 1; if (folded) snd.click(.8); } }
     scene.environmentRotation.set(0, o.er * RAD * .5, o.er * RAD * .25); scene.environmentIntensity = .84 * (1 - quiet * .72); sun.intensity = .72 * (1 - quiet * .8);
     { WATER.wG.value = inA ? step(8.05 + S, 8.5 + S, a) * (1 - step(9.95 + S, 10.3 + S, a)) : 0; /* тень падает на экране вправо-вниз, как бы ни лежало лезвие */ if (WATER.wG.value) { const e = razors[0].parts.Blade.matrixWorld.elements, q = Math.hypot(e[0], e[1], e[2]), X = -.32, Y = .42; WATER.wL.value.set((e[0] * X + e[1] * Y) / q / WBOX[2], (e[4] * X + e[5] * Y) / q / WBOX[3]); } }
-    ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN || (inA && a >= HIT1[0] && a <= HIT2[1]); /* во время ударов тоже: спрятанная часть лезвия не просвечивает в щелях */ ground.position.z = inN ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
+    ENGM.value.extractRotation(razors[0].parts.Blade.matrixWorld); wall.visible = inN || (inZ && z < ZHIT[1]) || (inA && a >= HIT1[0] && a <= HIT2[1]); /* во время ударов тоже: спрятанная часть лезвия не просвечивает в щелях */ ground.position.z = inN || (inZ && z < 1) ? .06 : inA && a > .5 && a < 2.74 ? lerp(.06, -16, step(2.3, 2.74, a)) : -16; ground.visible = o.sh > .01; ground.material.opacity = o.sh; razors[0].root.updateMatrixWorld(true); lamp(razors[0], o); near.intensity *= 1 - quiet * .86; renderer.shadowMap.needsUpdate = o.sh > .01;
     renderer.render(scene, cam);
   }
   drawn = true; pa = a; pb = b;
@@ -511,7 +538,7 @@ $('#snd').addEventListener('click', e => { try { e.currentTarget.setAttribute('a
 
 /* ---------- разделы: подчёркивание в меню и звуки на переходах ---------- */
 const inB2 = b => () => B.offsetTop + b * H, inA2 = a => () => (a ? a + PRE : 0) * H;
-const chapters = [['Начало', inA2(0)], ['Два удара', inA2(1.36)], ['Жест', inA2(3.42)], ['Бросок', inA2(5.95)], ['Устройство', inA2(7.4)], ['Шарнир', inA2(9.5 + S)], ['Буквы', inA2(END + .01)], ['Сравнение', () => N.offsetTop], ['Пена', () => F.offsetTop], ['Кадры', inB2(.2)], ['Три угла', inB2(3.9)], ['Модель', inB2(5.3)]];
+const chapters = [['Начало', inA2(0)], ['Два удара', inA2(1.36)], ['Жест', inA2(3.42)], ['Бросок', inA2(5.95)], ['Устройство', inA2(7.4)], ['Шарнир', inA2(9.5 + S)], ['Буквы', inA2(END + .01)], ['Сравнение', () => N.offsetTop], ['Пена', () => F.offsetTop], ['Кадры', inB2(.2)], ['Три угла', inB2(3.9)], ['Модель', inB2(5.3)], ['Финал', () => Z.offsetTop + H * .5]];
 let chap = -1;
 function path() {
   const y = sy;
@@ -550,8 +577,6 @@ if (matchMedia('(pointer:coarse)').matches && !calm) { let g0 = null, b0 = 0, sh
 { const n = document.createElement('canvas'); n.width = n.height = 180; const g = n.getContext('2d'), d = g.createImageData(180, 180); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 255; } g.putImageData(d, 0, 0); n.toBlob(b => $('#grain').style.background = `url(${URL.createObjectURL(b)}) 0 0/140px`); }
 
 /* слово в подвале разрезано, линия среза идёт за указателем */
-function gone(px, py) { const [u, d] = $$('.gone b'), w = u.offsetWidth, h = u.offsetHeight, a = (px - .5) * -34 - 8, mid = h * (.35 + py * .3), dy = Math.tan(a * RAD) * w / 2, s = w * .012; u.style.clipPath = `polygon(-9% -50%,109% -50%,109% ${mid - dy}px,-9% ${mid + dy}px)`; d.style.clipPath = `polygon(-9% ${mid + dy}px,109% ${mid - dy}px,109% 150%,-9% 150%)`; u.style.transform = `translate(${-s}px,${-s * .3}px)`; d.style.transform = `translate(${s}px,${s * .3}px)`; }
-$('footer').addEventListener('pointermove', e => { const r = $('.gone').getBoundingClientRect(); gone(clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)); }, { passive: true });
 
 let folded = false;
 
@@ -668,7 +693,7 @@ addEventListener('scroll', slant, { passive: true });
 function metrics() { lineUp(); /* базовая линия и рост прописных у выбранного шрифта, ширина слова на обложке */
   const st = getComputedStyle(document.documentElement); k2.font = `500 100px ${st.getPropertyValue('--df').trim()},Astra,Arial`; const q = k2.measureText('H'), a = q.fontBoundingBoxAscent / 100, d = q.fontBoundingBoxDescent / 100, cap = q.actualBoundingBoxAscent / 100, R = document.documentElement.style;
   R.setProperty('--bl', ((.86 - a - d) / 2 + d).toFixed(4)); R.setProperty('--cap', cap.toFixed(4)); R.setProperty('--bc', ((cap - a - d) / 2 + d).toFixed(4));
-  const w = $('.word'), sum = [...'MANTIS'].reduce((s, ch) => s + k2.measureText(ch).width, 0) / 100, fs = Math.min(w.clientWidth / sum * 1.012, H * .44 / cap); $$('.word').forEach(e => e.style.fontSize = fs + 'px'); $('.gone').style.fontSize = fs + 'px'; R.setProperty('--gh', fs * cap * 1.08 + 'px'); gone(.5, .5); { const wd = $('#up .word'), bt = $('#up .btn'), top = wd.offsetTop + wd.offsetHeight - parseFloat(st.getPropertyValue('--bl')) * fs - cap * fs, low = bt.offsetTop + bt.offsetHeight; wordY = 50 - (low * .5 + top * .5 + H * .005) / H * 100; clear = 50 - top / H * 100; { /* на широком экране крест положе, чтобы не задеть слово */ const g = clamp(Math.atan((top - low) * .66 / W) / RAD, 4, 8); CUT1 = 180 + g; CUT2 = 360 - g; } poses(); } paintSheet();
+  const w = $('.word'), sum = [...'MANTIS'].reduce((s, ch) => s + k2.measureText(ch).width, 0) / 100, fs = Math.min(w.clientWidth / sum * 1.012, H * .44 / cap); $$('.word').forEach(e => e.style.fontSize = fs + 'px'); { const wd = $('#up .word'), bt = $('#up .btn'), top = wd.offsetTop + wd.offsetHeight - parseFloat(st.getPropertyValue('--bl')) * fs - cap * fs, low = bt.offsetTop + bt.offsetHeight; wordY = 50 - (low * .5 + top * .5 + H * .005) / H * 100; clear = 50 - top / H * 100; { /* на широком экране крест положе, чтобы не задеть слово */ const g = clamp(Math.atan((top - low) * .66 / W) / RAD, 4, 8); CUT1 = 180 + g; CUT2 = 360 - g; } poses(); } paintSheet();
 }
 
 /* ---------- старт ---------- */
