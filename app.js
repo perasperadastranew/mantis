@@ -94,8 +94,8 @@ async function unpack() {
   const nums = (n, comps, Kind) => { const out = new Kind(n * comps); for (let c = 0; c < comps; c++) { let v = 0; for (let i = 0; i < n; i++) { const j = o + c * n + i, q = bin[j] | bin[j + n * comps] << 8; v += q & 1 ? -(q + 1) / 2 : q / 2; out[i * comps + c] = v; } } o += n * comps * 2; return out; };
   return window.MANTIS_GEO.map(([part, m, n, x]) => { const pos = nums(n, 3, Float32Array), nor = nums(n, 3, Int16Array); for (let i = 0; i < pos.length; i++) { pos[i] /= 200; nor[i] = clamp(nor[i] * 16, -32767, 32767); } const ao = bin.slice(o, o + n); o += n; return { part, m, pos, nor, ao, ix: nums(x, 1, Uint16Array) }; });
 }
-function build(geo) {
-  const col = (r, g, b) => new T.Color(r, g, b), std = o => new T.MeshPhysicalMaterial(o), nick = c => finish(std({ color: c, metalness: .74, roughness: .24, envMapIntensity: 1.9, iridescence: .28, iridescenceIOR: 1.6, iridescenceThicknessRange: [180, 340] }), 'metal');
+async function build(geo) {
+  const col = (r, g, b) => new T.Color(r, g, b), std = o => new T.MeshPhysicalMaterial(o), nick = c => finish(std({ color: c, metalness: .74, roughness: .24, envMapIntensity: 1.9, iridescence: .28, iridescenceIOR: 1.6, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 340 }), 'metal');
   const mats = {
     'POM | Brume': finish(std({ color: col(.345, .405, .232), metalness: 0, roughness: .56, envMapIntensity: .62, sheen: .35, sheenRoughness: .6, sheenColor: col(.55, .65, .36) }), 'pom'),
     'POM | Inner': finish(std({ color: col(.2, .24, .115), metalness: 0, roughness: .66 }), 'pom'),
@@ -110,8 +110,8 @@ function build(geo) {
     scene.add(root); razors.push({ root, parts });
   }
   for (let i = 0; i < FAN; i++) { const g = new T.Group(); for (const [f, m] of kit.Blade) g.add(new T.Mesh(f, m)); g.visible = false; razors[0].root.add(g); ghosts.push(g); }
-  half3d(); lather();
-  scene.environment = studio(); buildSheet();
+  await rest(); half3d(); lather(); await rest();
+  scene.environment = studio(); await rest(); buildSheet();
   sun = new T.DirectionalLight('#fffdf0', .72); sun.position.set(-70, 110, 190); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 9; sun.shadow.blurSamples = 14; sun.shadow.bias = -.0004;
   Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 100, bottom: -100, near: 20, far: 420 }); scene.add(sun);
@@ -601,20 +601,20 @@ let folded = false;
 
 /* ---------- капли на лезвии, видны на крупном плане ----------
    Несколько крупных, немного средних и россыпь мелочи возле них. Контур у каждой свой, чуть вытянут вниз */
-function wet() {
-  const w = 2048, h = 512, [X0, Y0, BW, BH] = WBOX, kx = w / BW, ky = h / BH, H = new Float32Array(w * h), face = new T.Mesh(kit.Blade[0][0]), ray = new T.Raycaster(), D = new T.Vector3(0, 0, -1), put = [];
-  const on = (x, y) => { ray.set(new T.Vector3(x, y, 20), D); const q = ray.intersectObject(face)[0]; return q && q.point.z > .3 && q.face.normal.z > .8; };
-  const add = (x, y, r, i) => { const pad = r > .4 ? r * 1.25 : r + .1; if ((x > 9.5 - r && x < 28 + r && y > -.5 - r && y < 7.5 + r) || /* логотип сухой */ put.some(p => Math.hypot(p[0] - x, p[1] - y) < (p[2] + r) * 1.22 + .1)) return false; if (!(r > .4 ? [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad]] : [[0, 0]]).every(q => on(x + q[0], y + q[1]))) return false; put.push([x, y, r]);
+/* места подобраны заранее лучом по сетке лезвия: x, y в сотых мм, радиус в тысячных, номер формы */
+const DROPS = [8817,-553,1118,102,7450,981,1517,104,5407,361,1537,105,4704,518,1768,106,4599,-169,1555,107,6938,-570,1561,109,10172,316,1191,113,6755,718,1986,115,8886,-942,442,402,11339,79,691,403,7352,-55,497,406,10435,865,583,407,9765,-441,638,408,4908,-281,390,409,3996,334,636,410,3665,95,508,413,11390,548,467,418,9627,-322,469,422,11179,-175,497,425,10370,-33,656,426,8296,990,496,427,6040,-1042,441,429,5105,176,426,430,9133,-344,550,433,11843,189,71,900,3938,568,200,901,7582,-203,114,904,10260,-68,81,905,8852,808,92,906,1484,-276,200,907,6292,-569,163,908,5222,-58,72,909,5826,-369,123,910,6063,-753,248,911,10540,166,92,912,10623,66,257,913,8446,-535,83,914,8809,264,121,915,4969,552,172,916,3539,168,73,917,10051,-141,72,919,5086,-599,220,920,9074,-410,71,924,11891,236,147,925,7697,-219,87,926,11729,-676,207,927,5896,508,70,928,4771,233,175,929,8992,-1031,85,931,9265,374,72,932,6717,-630,82,933,8986,968,179,934,7349,-249,191,935,9169,-1148,81,936,8764,140,113,937,11702,-376,107,938,3882,276,70,939,11552,-68,75,940,11133,-247,105,941,10293,-133,81,942,7194,-139,235,943,8357,364,201,945,8266,428,78,946,4789,-311,72,949,6340,15,83,950,11189,-1151,64,951,10270,773,255,952,11309,-355,138,953,4858,806,199,955,9239,419,95,956,5480,-497,60,957,8307,1137,96,959,11246,-90,216,960,9649,-428,77,961,11513,-449,104,962,11974,212,213,963,10696,606,256,964,5218,40,157,965,3816,290,70,966,3602,339,163,967,6957,-921,96,968,11750,375,229,969,9977,179,204,970,6908,162,279,971,9680,568,98,972,9757,-999,288,973,9405,-478,61,975,11773,739,182,977,5345,-238,80,978,9203,-477,234,979,11000,-117,106,982,4979,21,87,987,4030,2,220,988,9549,-829,260,989,11362,303,286,990,9376,-436,70,991,9584,-207,125,992,10134,-318,106,993,4379,449,82,994,9474,-434,72,996,10500,501,244,997,9256,-40,74,999,9058,-727,90,1000,6142,-1051,155,1001,11150,-20,77,1002,4745,-362,241,1003,8499,1203,71,1004,9710,376,76,1005,4958,-412,96,1008,11580,-352,155,1009,10100,111,227,1011,9816,-531,88,1012,10808,1127,189,1014,11532,690,202,1015,8095,958,253,1016,4813,79,131,1017,10131,-199,156,1019,9738,192,74,1021,4159,-46,84,1022,5168,-28,287,1023,7143,739,161,1024,9495,418,103,1025,8402,-483,295,1026,5119,-225,139,1027,10453,1011,78,1030,10027,-196,71,1031,4008,501,71,1033,5398,23,97,1034,5001,-476,105,1035,4676,-406,60,1036,10032,-495,88,1037,11459,110,70,1041,8718,-338,154,1042,9429,-966,140,1044,4900,-489,211,1045,5022,-284,73,1046,6843,363,60,1047,8309,841,72,1048,9033,74,87,1049,7826,1015,290,1051,5116,662,139,1052,7472,-811,84,1053,6948,252,84,1054,8034,1175,73,1057];
+const rest = () => new Promise(r => setTimeout(r)); /* пауза между кусками тяжёлой работы: страница успевает ответить на палец */
+async function wet() {
+  const w = 2048, h = 512, [X0, Y0, BW, BH] = WBOX, kx = w / BW, ky = h / BH, H = new Float32Array(w * h);
+  const add = (x, y, r, i) => {
     const big = clamp((r - .3) / 1.4), a2 = rnd(i, 21) * 6.28, a3 = rnd(i, 22) * 6.28, e2 = .05 + rnd(i, 23) * .13 * (.4 + big), e3 = rnd(i, 24) * .035 * big, tail = .03 * big + rnd(i, 25) * .05 * big, P = 2.1 + big * 1.3, top = r * (.62 - .24 * big), R = r * 1.45;
-    for (let j = Math.max(0, Math.floor((y - R - Y0) * ky)); j <= Math.min(h - 1, (y + R - Y0) * ky); j++) for (let q = Math.max(0, Math.floor((x - R - X0) * kx)); q <= Math.min(w - 1, (x + R - X0) * kx); q++) { const dx = X0 + (q + .5) / kx - x, dy = Y0 + (j + .5) / ky - y, t = Math.atan2(dy, dx), rr = r * (1 + e2 * Math.cos(2 * (t - a2)) + e3 * Math.cos(3 * (t - a3)) + tail * -Math.sin(t)), d = Math.hypot(dx, dy) / rr; if (d < 1) { const v = top * Math.pow(1 - Math.pow(d, P), .72), n = j * w + q; if (v > H[n]) H[n] = v; } } return true; };
-  const fill = (n, seed, size) => { for (let i = 0, c = 0; c < n && i < n * 14; i++) { const k = seed + i; if (add(...size(k), k)) c++; } };
-  fill(8, 100, k => [14 + rnd(k, 1) * 100, -10 + rnd(k, 2) * 20, 1.05 + rnd(k, 3) ** 1.6 * 1.05]);
-  fill(16, 400, k => [10 + rnd(k, 1) * 108, -12 + rnd(k, 2) * 24, .38 + rnd(k, 3) * .42]);
-  const heads = put.slice(); fill(120, 900, k => { const p = heads[Math.floor(rnd(k, 4) * heads.length)], a = rnd(k, 5) * 6.28, d = p[2] + .5 + rnd(k, 6) ** 1.5 * 9; return rnd(k, 7) < .75 ? [p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d * .8, .07 + rnd(k, 3) ** 2.2 * .24] : [9 + rnd(k, 1) * 110, -12 + rnd(k, 2) * 24, .06 + rnd(k, 3) ** 2 * .16]; });
+    for (let j = Math.max(0, Math.floor((y - R - Y0) * ky)); j <= Math.min(h - 1, (y + R - Y0) * ky); j++) for (let q = Math.max(0, Math.floor((x - R - X0) * kx)); q <= Math.min(w - 1, (x + R - X0) * kx); q++) { const dx = X0 + (q + .5) / kx - x, dy = Y0 + (j + .5) / ky - y, t = Math.atan2(dy, dx), rr = r * (1 + e2 * Math.cos(2 * (t - a2)) + e3 * Math.cos(3 * (t - a3)) + tail * -Math.sin(t)), d = Math.hypot(dx, dy) / rr; if (d < 1) { const v = top * Math.pow(1 - Math.pow(d, P), .72), n = j * w + q; if (v > H[n]) H[n] = v; } } };
+  for (let i = 0; i < DROPS.length; i += 4) add(DROPS[i] / 100, DROPS[i + 1] / 100, DROPS[i + 2] / 1000, DROPS[i + 3]);
+  await rest();
   /* размытая маска для тени */
-  let S = Float32Array.from(H, v => v > .02 ? 1 : 0); for (const [rad, step] of [[4, 1], [4, w]]) { const o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) { let a = 0; for (let d = -rad; d <= rad; d++) a += S[clamp(i + d * step, 0, S.length - 1)]; o[i] = a / (2 * rad + 1); } S = o; }
+  let S = Float32Array.from(H, v => v > .02 ? 1 : 0); for (const [rad, step] of [[4, 1], [4, w]]) { const o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) { let a = 0; for (let d = -rad; d <= rad; d++) a += S[clamp(i + d * step, 0, S.length - 1)]; o[i] = a / (2 * rad + 1); } S = o; await rest(); }
   const F = T.DataUtils.toHalfFloat, data = new Uint16Array(w * h * 4), at = (x, y) => H[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { if (!S[y * w + x]) continue; data[i] = F(clamp((at(x + 1, y) - at(x - 1, y)) * kx / 2, -6, 6)); data[i + 1] = F(clamp((at(x, y + 1) - at(x, y - 1)) * ky / 2, -6, 6)); data[i + 2] = F(H[y * w + x]); data[i + 3] = F(S[y * w + x]); }
+  for (let y = 0, i = 0; y < h; y++) { if (y % 128 === 127) await rest(); for (let x = 0; x < w; x++, i += 4) { if (!S[y * w + x]) continue; data[i] = F(clamp((at(x + 1, y) - at(x - 1, y)) * kx / 2, -6, 6)); data[i + 1] = F(clamp((at(x, y + 1) - at(x, y - 1)) * ky / 2, -6, 6)); data[i + 2] = F(H[y * w + x]); data[i + 3] = F(S[y * w + x]); } }
   const tex = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType); tex.minFilter = tex.magFilter = T.LinearFilter; tex.needsUpdate = true; WATER.wT.value = tex; }
 
 /* ---------- управление моделью ---------- */
@@ -726,7 +726,7 @@ window.MANTIS = { poster: makePoster, tick, cutStep, jump: v => { scrollTo(0, v)
 /* сначала под загрузкой собираем все шейдеры и рисуем пробные кадры, потом открываем сайт: появление бритвы не с чем делить кадр */
 const wait = ms => new Promise(r => setTimeout(r, ms)), beat = () => new Promise(r => requestAnimationFrame(r));
 const start = async () => { const D = document.documentElement, C = D.classList;
-  if (renderer) try { wet(); await Promise.race([renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam), wait(4000)]); for (let i = 0; i < 3; i++) { dirty = true; tick(await beat()); } dirty = true; } catch (e) { console.error(e); }
+  if (renderer) try { await wet(); const seenM = new Set(), todo = []; scene.traverse(o => { if (o.material && !seenM.has(o.material)) { seenM.add(o.material); todo.push(o); } }); for (const o of todo) { renderer.compile(o, cam, scene); await rest(); } /* шейдеры по одному */ await Promise.race([renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam), wait(4000)]); for (let i = 0; i < 3; i++) { dirty = true; tick(await beat()); } dirty = true; } catch (e) { console.error(e); }
   try { delete sessionStorage.mantis; } catch (e) {}
   if (window.NJ && NJ.active() && !C.contains('fail')) { C.remove('wait'); metrics(); await NJ.ready(); }
   else { window.NJ && NJ.off(); if (!calm && !C.contains('fail')) { D.style.setProperty('--load', 1); await wait(980); await beat(); C.add('cut'); }
@@ -735,6 +735,6 @@ const start = async () => { const D = document.documentElement, C = D.classList;
   await wait(1000); C.remove('cut'); $('#ld')?.remove(); };
 /* старый браузер без распаковки или без WebGL получает кадр вместо модели */
 const flat = () => { renderer = null; document.documentElement.classList.add('nogl'); start(); };
-if (renderer) unpack().catch(() => null).then(geo => { if (!geo) return flat(); build(geo); size(); paintSheet(); dirty = true; start(); });
+if (renderer) unpack().catch(() => null).then(async geo => { if (!geo) return flat(); await rest(); await build(geo); size(); await rest(); paintSheet(); await rest(); dirty = true; start(); });
 else start();
 }

@@ -30,8 +30,8 @@ def page(src, lang):
     left = re.findall(r'(?:href|src|url\()[="(]*(?:media|fonts|en/|index)[^">)]*', h)
     if left or 'github' in h: raise SystemExit(f'осталось: {left} github={"github" in h}')
     return h
-def blocks(name, data):
-    s = b64(data); n = -(-len(s) // LIM); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * LIM:(i + 1) * LIM]}</script>' for i in range(n)]
+def blocks(name, data, L=LIM):
+    s = b64(data); n = -(-len(s) // L); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * L:(i + 1) * L]}</script>' for i in range(n)]
 LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style>
 <script>
 (function () {
@@ -49,7 +49,7 @@ LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}
   function run(code) { var s = document.createElement('script'); s.textContent = code; document.body.appendChild(s); }
   function go() { var core = get('__CORE__', function (p) { grow(.12 + p * .75) }); core.catch(function () {});
     if (/mode=edit|tilda\\.(ru|cc)\\/page/.test(location.href)) return;
-    text(join(document, 'page')).then(function (html) { document.open(); document.write(html); document.close(); return core; })
+    text(join(document, 'page')).then(function (html) { /* счётчик Тильды ищет свой контейнер: оставляем ему пустой */ var A = document.querySelector('#allrecords'); A = A && A.cloneNode(false); document.open(); document.write(html); document.close(); if (A) { A.removeAttribute('style'); A.style.cssText = 'display:none'; document.body.appendChild(A) } return core; })
       .then(function (d) { return Promise.all(['three', 'model', 'bits', 'app'].map(function (n) { return text(join(d, n)) })) })
       .then(function (a) { grow(.95); return a.reduce(function (p, c) { return p.then(function () { run(c); return new Promise(function (r) { setTimeout(r, 30) }) }) }, Promise.resolve()); }).then(function () { if (!window.MANTIS) throw Error('не запустилось'); }).catch(function (e) { console.error(e); fail(); }); }
   if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', go); else go();
@@ -58,7 +58,9 @@ LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}
 core = sum((blocks(n, gz(d if isinstance(d, bytes) else d.encode())) for n, d in (('three', rd(f'{R}/three.min.js')), ('model', rd(f'{R}/model.js')), ('bits', rd(f'{R}/bits.js')), ('app', app))), [])
 media = sum((blocks(n, rd(f'{MED}/{n}', 'rb')) for n in ('sound.mp3', 'clip1.mp4', 'clip2.mp4', 'clip3.mp4')), [])
 LD = LOADER.replace('__SIZE__', json.dumps({P['core']: sum(map(len, core)), P['media']: sum(map(len, media))})).replace('__CORE__', P['core']).replace('__MEDIA__', P['media'])
-sets = {P['ru']: blocks('page', gz(page(f'{R}/index.html', 'ru').encode())) + [LD], P['en']: blocks('page', gz(page(f'{R}/en/index.html', 'en').encode())) + [LD], P['core']: core, P['media']: media}
+ICO = '<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style><script>document.querySelectorAll("link[rel*=icon]").forEach(function(e){e.remove()});document.head.insertAdjacentHTML("beforeend",\'<link rel="icon" href="'+uri(R+'/media/icon.svg','image/svg+xml')+'">\')</script>'
+def first(b): b[0] = ICO + b[0]; return b
+sets = {P['ru']: first(blocks('page', gz(page(f'{R}/index.html', 'ru').encode()), 78000)) + [LD], P['en']: first(blocks('page', gz(page(f'{R}/en/index.html', 'en').encode()), 78000)) + [LD], P['core']: core, P['media']: media}
 os.makedirs(OUT, exist_ok=True)
 for slug, bl in sets.items():
     d = f'{OUT}/{slug}'; os.makedirs(d, exist_ok=True)
