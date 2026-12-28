@@ -203,6 +203,8 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .cut #ld .sld{transform:translateX(-130vw);transition:transform .48s cubic-bezier(.6,-.12,.85,.5)}
 .cut #ld .up{transform:translateY(-76%)}.cut #ld .dn{transform:translateY(76%)}.cut #ld .pl{transition:transform .85s cubic-bezier(.75,0,.2,1) .34s}
 @media(max-aspect-ratio:4/5){#ld{--w:88vw}}
+/* из кеша всё готово сразу: раскрытие всё равно начинается с нуля */
+@starting-style{#ld .bl{transform:rotate(0deg)}#ld .nm div{transform:translateY(0)}}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}
 .fail #again{display:block}
 
