@@ -204,6 +204,11 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .cut #ld .sld{transform:translateX(-130vw);transition:transform .48s cubic-bezier(.6,-.12,.85,.5)}
 .cut #ld .up{transform:translateY(-76%)}.cut #ld .dn{transform:translateY(76%)}.cut #ld .pl{transition:transform .85s cubic-bezier(.75,0,.2,1) .34s}
 @media(max-aspect-ratio:4/5){#ld{--w:88vw}}
+/* загрузка «Нарезка», cut.js. Под холстом уже лежит обложка: меню, текст и слово ждут последнего удара */
+#nj{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:98;background:radial-gradient(60% 60% at 55% 42%,#45473a,#2b2c26 75%);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}#nj.open{background:none;pointer-events:none}
+#nj canvas{display:block;width:100%;height:100%}#nj p{position:absolute;left:0;right:0;bottom:calc(var(--mb) + 100lvh - 100svh);text-align:center;color:#b0b5a0;transition:opacity .2s}#nj.open p{opacity:0}
+.nj #ld{display:none!important}.nja .word span{animation:none}.nj header{transition:translate .8s var(--soft)}.nj #up :is(.lead,.btn){transition:opacity .5s,translate .8s var(--soft)}
+.hold header{translate:0 -90px}.hold #up :is(.lead,.btn){opacity:0;translate:0 24px}.holdw .word{visibility:hidden}
 /* из кеша всё готово сразу: раскрытие всё равно начинается с нуля */
 @starting-style{#ld .bl{transform:rotate(0deg)}#ld .nm div{transform:translateY(0)}}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}

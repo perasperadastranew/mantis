@@ -728,8 +728,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), beat = () => new Promise
 const start = async () => { const D = document.documentElement, C = D.classList;
   if (renderer) try { wet(); await Promise.race([renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam), wait(4000)]); for (let i = 0; i < 3; i++) { dirty = true; tick(await beat()); } dirty = true; } catch (e) { console.error(e); }
   try { delete sessionStorage.mantis; } catch (e) {}
-  if (!calm && !C.contains('fail')) { D.style.setProperty('--load', 1); await wait(980); await beat(); C.add('cut'); }
-  C.remove('wait', 'fail'); await wait(calm ? 0 : 380); t0 = await beat(); opened = true; frame(t0); window.MANTIS.ready = true;
+  if (window.NJ && NJ.active() && !C.contains('fail')) { C.remove('wait'); metrics(); await NJ.ready(); }
+  else { window.NJ && NJ.off(); if (!calm && !C.contains('fail')) { D.style.setProperty('--load', 1); await wait(980); await beat(); C.add('cut'); }
+    C.remove('wait', 'fail'); await wait(calm ? 0 : 380); }
+  t0 = await beat(); opened = true; frame(t0); window.MANTIS.ready = true;
   await wait(1000); C.remove('cut'); $('#ld')?.remove(); };
 /* старый браузер без распаковки или без WebGL получает кадр вместо модели */
 const flat = () => { renderer = null; document.documentElement.classList.add('nogl'); start(); };

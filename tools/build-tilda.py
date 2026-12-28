@@ -26,12 +26,13 @@ def page(src, lang):
     h = re.sub(r'<script defer src="[^"]+"[^>]*></script>\s*', '', h); h = re.sub(r'<script>.*?</script>', "<script>document.documentElement.classList.add('wait')</script>", h, count=1, flags=re.S)
     h = re.sub(r'src="media/(clip\d\.mp4)"', r'data-src="\1"', h); h = re.sub(r'poster="media/(clip\d)\.jpg"', lambda m: f'poster="{uri(MED + "/" + m[1] + ".jpg", "image/jpeg")}"', h)
     h = h.replace('href="en/index.html"', f'href="/{P["en"]}"').replace('href="index.html"', f'href="/{P["ru"]}"')
+    h = one(h, '<script src="cut.js"></script>', '<script>' + rd(f'{R}/cut.js') + '</script>')
     left = re.findall(r'(?:href|src|url\()[="(]*(?:media|fonts|en/|index)[^">)]*', h)
     if left or 'github' in h: raise SystemExit(f'осталось: {left} github={"github" in h}')
     return h
 def blocks(name, data):
     s = b64(data); n = -(-len(s) // LIM); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * LIM:(i + 1) * LIM]}</script>' for i in range(n)]
-LOADER = """<style>html,body{background:#b5c492!important}#allrecords{opacity:0}</style>
+LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style>
 <script>
 (function () {
   /* собирает файл из блоков страницы; gz: распаковать */
@@ -44,7 +45,7 @@ LOADER = """<style>html,body{background:#b5c492!important}#allrecords{opacity:0}
     .then(function (t) { return new DOMParser().parseFromString(t, 'text/html') }).catch(function (e) { delete pages[slug]; throw e; })); }
   window.MNTS = { media: function (n) { return get('__MEDIA__').then(function (d) { return new Blob([join(d, n)], { type: /mp3$/.test(n) ? 'audio/mpeg' : 'video/mp4' }) }) } };
   function grow(p) { document.documentElement.style.setProperty('--load', p) }
-  function fail() { try { if (!sessionStorage.mantis) { sessionStorage.mantis = 1; return location.reload() } } catch (e) {} document.documentElement.classList.add('fail') }
+  function fail() { try { if (!sessionStorage.mantis) { sessionStorage.mantis = 1; return location.reload() } } catch (e) {} window.NJ && NJ.off(); document.documentElement.classList.add('fail') }
   function run(code) { var s = document.createElement('script'); s.textContent = code; document.body.appendChild(s); }
   function go() { var core = get('__CORE__', function (p) { grow(.12 + p * .75) }); core.catch(function () {});
     if (/mode=edit|tilda\\.(ru|cc)\\/page/.test(location.href)) return;
