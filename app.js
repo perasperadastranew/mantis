@@ -17,7 +17,9 @@ const leadLines = $('#up .lead').innerHTML.replace(/&nbsp;/g, '\u00a0').split(/<
 const words = $$('.note[data-r],.parts dt,.parts dd,.cred p,.cred a').map(e => { const t = e.textContent; e.textContent = ''; return t.split(' ').map((w, i) => { if (i) e.append(' '); const o = document.createElement('span'), q = document.createElement('i'); o.className = 'w'; q.textContent = w; o.append(q); e.append(o); return o; }); });
 const lineUp = () => { for (const l of words) { let y = null, n = -1; for (const o of l) { if (y === null || Math.abs(o.offsetTop - y) > 4) { y = o.offsetTop; n++; } o.style.setProperty('--l', Math.min(n, 5)); } } };
 const ranged = r => $$('[data-r]', r).map(e => ({ e, r: e.dataset.r.split(' ').map(Number) }));
-const RA = ranged($('.a')), RB = ranged($('.b')), RZ = ranged($('.z'));
+const RA = ranged($('.a')), RB = ranged($('.b')), RZ = ranged($('.z')), RF = ranged($('.f'));
+/* две версии страницы: / на русском, /en/ на английском. Английскую собирает tools/build-en.py */
+const EN = document.documentElement.lang === 'en', ROOT = EN ? '../' : '', L = (ru, en) => EN ? en : ru;
 const setRange = (list, p) => { for (const { e, r } of list) {
   const k = p < r[1] ? 1 - step(r[0], r[1], p) : step(r[2], r[3], p);
   e.style.setProperty('--k', k.toFixed(3)); e.style.visibility = k > .995 ? 'hidden' : 'visible'; } };
@@ -424,7 +426,7 @@ function rows(n) { pairs.forEach(([a, u, d, c, un], i) => { const t = lin(...PAS
 function rowPose(n) { const i = n < .89 ? 0 : n < 1.69 ? 1 : 2, t = Math.min(1, lin(...PASS[i], n) / RUN), y0 = 50 - (i + .5) * 100 / 3; return { ...stab(rowU(t), i ? 180 : 0, rowS(), y0, lerp(24, -30, t)), er: 440 + n * 25, off: t <= 0 || t >= 1 }; }
 
 /* ролики: кадр с богомолом режется, под ним два других, потом они расходятся веером вокруг точки выхода бритвы */
-const film = $('#film'), halves = [$('#f1'), $('#f2')], pans = [$('#p1'), $('#p2')], clip = $('#clip'), poster = new Image(); poster.src = 'media/clip1.jpg'; poster.onload = () => paintClip(poster);
+const film = $('#film'), halves = [$('#f1'), $('#f2')], pans = [$('#p1'), $('#p2')], clip = $('#clip'), poster = new Image(); poster.src = ROOT + 'media/clip1.jpg'; poster.onload = () => paintClip(poster);
 let clips = false; const paintClip = src => { for (const h of halves) h.getContext('2d').drawImage(src, 0, 0, 1280, 720); };
 let filmState = '';
 function films(b) {
@@ -504,6 +506,7 @@ function tick(now) {
   else if (inF) { if (!clips) { clips = true; for (const v of [clip, ...pans.map(e => e.firstElementChild)]) { v.preload = 'auto'; v.load(); } } if (canvas.parentNode !== slotF) slotF.append(canvas, over); }
   else if (inN) { if (canvas.parentNode !== slotN) slotN.append(canvas, over); rows(n); }
   else if (inB) { if (canvas.parentNode !== slotB) slotB.append(canvas, over); setRange(RB, b); films(b); corners.style.setProperty('--k', Math.max(1 - step(4.3, 4.85, b), near1).toFixed(3)); const l = b > 4.75 && b < 6.05; if (l !== live) { live = l; B.classList.toggle('live', l); } }
+  if (f > -1.1 && f < 3.5) setRange(RF, f);
   if (z > -1.1) { finale(z); if (inZ && canvas.parentNode !== slotZ) slotZ.append(canvas, over); }
   if (razors.length && (inA || inB || inN || inS || inF || inZ)) {
     razors[1].root.visible = razors[2].root.visible = false;
@@ -536,7 +539,7 @@ function tick(now) {
 /* ---------- звук: media/sound.mp3, грузится только по кнопке. Куски собирает tools/sounds.py ---------- */
 const SOUND = {"slash": [0.1, 0.7], "paper": [0.92, 0.5], "paper2": [1.54, 0.34], "click": [2.0, 0.265], "open": [2.385, 0.3], "tick": [2.805, 0.048], "part": [2.973, 0.92], "zap": [4.013, 0.62], "foam": [4.753, 3.0]};
 const snd = (() => { let ac = null, out = null, buf = null, on = false, foam = null, foamT = 0; const last = {};
-  const load = () => fetch('media/sound.mp3').then(q => q.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { buf = b; if (on) api.play('click', .7); }).catch(() => {});
+  const load = () => fetch(ROOT + 'media/sound.mp3').then(q => q.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { buf = b; if (on) api.play('click', .7); }).catch(() => {});
   const src = (n, rate = 1) => { const s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; return s; };
   const api = { get on() { return on && !!buf; },
     toggle() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.connect(ac.destination); load(); } ac.resume(); on = !on; if (on) api.play('click', .7); else if (foam) foam.gain.gain.setTargetAtTime(0, ac.currentTime, .03); return on; },
@@ -553,7 +556,7 @@ $('#snd').addEventListener('click', e => { try { e.currentTarget.setAttribute('a
 
 /* ---------- разделы: подчёркивание в меню и звуки на переходах ---------- */
 const inB2 = b => () => B.offsetTop + b * H, inA2 = a => () => (a ? a + PRE : 0) * H;
-const chapters = [['Начало', inA2(0)], ['Два удара', inA2(1.36)], ['Жест', inA2(3.42)], ['Бросок', inA2(5.95)], ['Устройство', inA2(7.4)], ['Шарнир', inA2(9.5 + S)], ['Буквы', inA2(END + .01)], ['Сравнение', () => N.offsetTop], ['Пена', () => F.offsetTop], ['Кадры', inB2(.2)], ['Три угла', inB2(3.9)], ['Модель', inB2(5.3)], ['Финал', () => Z.offsetTop + H * .5]];
+const chapters = [[L('Начало', 'Start'), inA2(0)], [L('Два удара', 'Two strikes'), inA2(1.36)], [L('Жест', 'Gesture'), inA2(3.42)], [L('Бросок', 'Strike'), inA2(5.95)], [L('Устройство', 'Parts'), inA2(7.4)], [L('Шарнир', 'Hinge'), inA2(9.5 + S)], [L('Буквы', 'Type'), inA2(END + .01)], [L('Сравнение', 'Anatomy'), () => N.offsetTop], [L('Пена', 'Foam'), () => F.offsetTop], [L('Кадры', 'Footage'), inB2(.2)], [L('Три угла', 'Three angles'), inB2(3.9)], [L('Модель', 'Model'), inB2(5.3)], [L('Финал', 'End'), () => Z.offsetTop + H * .5]];
 let chap = -1;
 function path() {
   const y = sy;
@@ -580,7 +583,7 @@ function engStep() { const want = engOn && live ? 1 : 0; if (Math.abs(near1 - wa
 /* ---------- телефон в руке: наклон двигает свет, взмах раскрывает ---------- */
 if (matchMedia('(pointer:coarse)').matches && !calm) { let g0 = null, b0 = 0, shook = 0; const tiltBtn = $('#tilt');
   const listen = () => { addEventListener('deviceorientation', e => { if (e.gamma == null) return; if (g0 === null) { g0 = e.gamma; b0 = e.beta; } g0 = lerp(g0, e.gamma, .004); b0 = lerp(b0, e.beta, .004); tx = clamp((e.gamma - g0) / 24, -1.3, 1.3); ty = clamp((e.beta - b0) / 24, -1.3, 1.3); if (live) { yaw = lerp(yaw, tx * 34, .2); dirty = true; } });
-    addEventListener('devicemotion', e => { const q = e.acceleration; if (!q || !live) return; const v = Math.hypot(q.x || 0, q.y || 0, q.z || 0), now = performance.now(); if (v > 16 && now - shook > 700) { shook = now; const to = hand > 90 ? 0 : 180; open.value = to; setOpen(to); snd.play('slash', .7); setTimeout(() => snd.play('click', .8), 180); } }); $('#hint').textContent = 'Наклони телефон или резко взмахни им'; };
+    addEventListener('devicemotion', e => { const q = e.acceleration; if (!q || !live) return; const v = Math.hypot(q.x || 0, q.y || 0, q.z || 0), now = performance.now(); if (v > 16 && now - shook > 700) { shook = now; const to = hand > 90 ? 0 : 180; open.value = to; setOpen(to); snd.play('slash', .7); setTimeout(() => snd.play('click', .8), 180); } }); $('#hint').textContent = L('Наклони телефон или резко взмахни им', 'Tilt the phone or flick it sharply'); };
   if (window.DeviceOrientationEvent?.requestPermission) { tiltBtn.hidden = false; tiltBtn.addEventListener('click', async () => { try { if (await DeviceOrientationEvent.requestPermission() === 'granted') { await window.DeviceMotionEvent?.requestPermission?.(); listen(); } } catch (e) {} tiltBtn.hidden = true; }); }
   else if (window.DeviceOrientationEvent) addEventListener('deviceorientation', function first(e) { if (e.gamma == null) return; removeEventListener('deviceorientation', first); listen(); }); }
 
@@ -633,13 +636,13 @@ const mid = P => { let x = 0, y = 0; for (const q of P) { x += q[0]; y += q[1]; 
 const piece = (l, P) => ({ l, P, c: mid(P), x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, fall: false, big: area(P) });
 function layout() {
   CW = sec.clientWidth; CH = sec.clientHeight; cd = Math.min(devicePixelRatio || 1, 2); cv.width = CW * cd; cv.height = CH * cd;
-  const words = ['Проведи', 'по буквам'], m = parseFloat(getComputedStyle(cv.nextElementSibling.nextElementSibling).left) || 24, root = getComputedStyle(document.documentElement), font = s => `500 ${s}px ${root.getPropertyValue('--df').trim()},Astra,Arial`; if (root.getPropertyValue('--tt').trim() === 'uppercase') words.forEach((w, i) => words[i] = w.toUpperCase()); k2.letterSpacing = '0px';
+  const words = L(['Проведи', 'по буквам'], ['Slice', 'the type']), m = parseFloat(getComputedStyle(cv.nextElementSibling.nextElementSibling).left) || 24, root = getComputedStyle(document.documentElement), font = s => `500 ${s}px ${root.getPropertyValue('--df').trim()},Astra,Arial`; if (root.getPropertyValue('--tt').trim() === 'uppercase') words.forEach((w, i) => words[i] = w.toUpperCase()); k2.letterSpacing = '0px';
   k2.font = font(100); const fs = words.map(w => { const q = k2.measureText(w); return 100 * (CW - 2 * m) / (q.actualBoundingBoxRight + q.actualBoundingBoxLeft); }), gap = .16;
   const FS = Math.min(...fs) * (CW < 760 ? 1 : .64), hs = words.map(() => FS * 1.0), tot = hs.reduce((a, b) => a + b, 0), room = CH - 190, z = Math.min(1, room / tot); let y = 86 + (room - tot * z) / 2;
   lines = words.map((w, i) => { const f = FS * z, h = hs[i] * z, im = document.createElement('canvas'); im.width = CW * cd; im.height = Math.ceil(h * cd); const g = im.getContext('2d'); g.scale(cd, cd); g.font = font(f); g.fillStyle = '#23251e'; const q = g.measureText(w); const x = (CW - q.width) / 2; g.fillText(w, x, h * .77); const o = { im, y, h, t: w, f, tx: x, x: Math.max(0, x - 8), w: Math.min(CW, x + q.width + 8) }; y += h; return o; });
   whole();
 }
-function whole() { if (cuts && !mending) cutsEl.textContent = 'Курсором или\u00a0пальцем'; pieces = lines.map((l, i) => piece(l, [[l.x, l.y], [l.w, l.y], [l.w, l.y + l.h], [l.x, l.y + l.h]])); cuts = 0; mending = false; sec.classList.remove('cutted'); }
+function whole() { if (cuts && !mending) cutsEl.textContent = L('Курсором или\u00a0пальцем', 'With cursor or\u00a0finger'); pieces = lines.map((l, i) => piece(l, [[l.x, l.y], [l.w, l.y], [l.w, l.y + l.h], [l.x, l.y + l.h]])); cuts = 0; mending = false; sec.classList.remove('cutted'); }
 const local = (q, p) => { const x = p[0] - q.c[0] - q.x, y = p[1] - q.c[1] - q.y, a = Math.cos(-q.r), b = Math.sin(-q.r); return [x * a - y * b + q.c[0], x * b + y * a + q.c[1]]; };
 const inside = (P, p) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], z = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); if (Math.abs(z) < 1e-6) continue; if (s && Math.sign(z) !== s) return false; s = Math.sign(z); } return true; };
 function chop(q, a, b) { /* a,b в координатах куска; бесконечная прямая делит выпуклый многоугольник на два */
@@ -660,7 +663,7 @@ function slash(p) { /* пока указатель внутри куска, по
 const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointermove', e => { demo = null; for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) slash(loc(q)); });
 cv.addEventListener('pointerdown', e => { demo = null; prev = null; slash(loc(e)); }); for (const n of ['pointerleave', 'pointerup', 'pointercancel']) cv.addEventListener(n, e => { prev = null; if (n !== 'pointerup' || e.pointerType !== 'mouse') { aim = null; dirty = true; } });
-$('#mend').addEventListener('click', () => { mending = true; demo = null; cutsEl.textContent = 'Можно резать заново'; wake(); });
+$('#mend').addEventListener('click', () => { mending = true; demo = null; cutsEl.textContent = L('Можно резать заново', 'Ready to cut again'); wake(); });
 function wake() { if (!active) { active = true; cutLast = 0; requestAnimationFrame(cutFrame); } }
 function cutFrame(now) {
   if (window.HOLD) { active = false; return; } const go = cutStep(now); if (go) requestAnimationFrame(cutFrame); else active = false;
@@ -690,7 +693,7 @@ function makePoster() { const Q = document.createElement('canvas'), PW = Q.width
   g.font = '500 52px Astra,Arial'; if (!name) g.fillText('MNTS', 64, 128); else { /* имя во всю ширину, короткое не крупнее 250 */ g.font = `500 100px ${df},Astra,Arial`; const w = g.measureText(name), k = Math.min(250, 95200 / w.width); g.font = `500 ${k}px ${df},Astra,Arial`; g.fillText(name, 64, 84 + w.actualBoundingBoxAscent * k / 100); g.font = '500 52px Astra,Arial'; } g.textAlign = 'right'; g.fillText(cutWord(cuts), PW - 64, 1800); g.textAlign = 'left';
   if (renderer) { const keep = [W, H, tall]; renderer.setPixelRatio(1); renderer.setSize(PW, PH, false); cam.aspect = PW / PH; cam.updateProjectionMatrix(); W = PW; H = PH; slit(9); wall.visible = false; ground.position.z = -16; put(razors[0], { x: .62, y: -.42, s: .3, rx: -10, ry: 16, rz: 118, a: 122, e: 0 }); razors[1].root.visible = razors[2].root.visible = froth.visible = false; ground.visible = true; ground.material.opacity = .28; razors[0].root.updateMatrixWorld(true); lamp(razors[0], { s: .3 }); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); g.drawImage(renderer.domElement, 0, 0); [W, H, tall] = keep; size(); tick(performance.now()); }
   return Q; }
-const cutWord = n => { const e = n % 10, h = n % 100; return e === 1 && h !== 11 ? 'срез' : e > 1 && e < 5 && (h < 12 || h > 14) ? 'среза' : 'срезов'; };
+const cutWord = n => { if (EN) return n === 1 ? 'cut' : 'cuts'; const e = n % 10, h = n % 100; return e === 1 && h !== 11 ? 'срез' : e > 1 && e < 5 && (h < 12 || h > 14) ? 'среза' : 'срезов'; };
 const who = $('#who'); let whoT = 0;
 const printPoster = then => makePoster().toBlob(b => { URL.revokeObjectURL(posterUrl); posterBlob = b; posterUrl = URL.createObjectURL(b); $('img', dlg).src = posterUrl; then?.(); }, 'image/png');
 $('#post').addEventListener('click', () => { who.value = name; printPoster(() => { if (!dlg.open) dlg.showModal(); snd.play('part', .5, 1.2); }); });
