@@ -31,7 +31,7 @@ def page(src, lang):
     return h
 def blocks(name, data):
     s = b64(data); n = -(-len(s) // LIM); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * LIM:(i + 1) * LIM]}</script>' for i in range(n)]
-LOADER = """<style>html,body{background:#2b2c26!important}#allrecords,.t-tildalabel{opacity:0}</style>
+LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style>
 <script>
 (function () {
   /* собирает файл из блоков страницы; gz: распаковать */
