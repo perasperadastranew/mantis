@@ -184,12 +184,27 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* загрузка: тексты следующих сцен ждут скрипта, на обложке растёт линия будущего надреза */
+/* загрузка: всё движется через transform, поэтому идёт ровно, даже когда скрипт занят сборкой модели */
 .wait :is(.last,.front,.say,.count,.film,.trio,.corners,.un){visibility:hidden}
-#load{position:absolute;right:-4%;top:46%;width:108%;height:2px;background:#eef0e4;transform-origin:100% 50%;transform:rotate(-8deg) scaleX(0);transition:transform .7s var(--soft)}
-.wait #load{transform:rotate(-8deg) scaleX(var(--load));transition:transform 2.4s var(--soft)}
+#ld{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:99;display:none;overflow:hidden;--hy:44%;--sl:7.03vw;--w:min(74vw,86vh)}
+:is(.wait,.cut) #ld{display:block}.fail #ld{display:none}
+#ld .pl{position:absolute;inset:0;background:#b5c492;will-change:transform}
+#ld .up{clip-path:polygon(0 0,100% 0,100% calc(var(--hy) - var(--sl) + 1px),0 calc(var(--hy) + var(--sl) + 1px))}
+#ld .dn{clip-path:polygon(0 calc(var(--hy) + var(--sl)),100% calc(var(--hy) - var(--sl)),100% 100%,0 100%)}
+#ld .rz{position:absolute;left:50%;top:var(--hy);width:0;height:0;transform:rotate(-8deg)}
+#ld .sld{position:absolute;width:var(--w);aspect-ratio:260/40;translate:-50% -50%;will-change:transform}
+#ld svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#23251e;will-change:transform}
+#ld .bl{fill:#f1f3e8;transform:rotate(calc(var(--load)*-180deg));transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+#ld circle{fill:#f1f3e8}#ld circle+circle{fill:#b5c492}
+#ld .nm{position:absolute;left:var(--m);bottom:calc(var(--mb) - .1em);height:1em;overflow:hidden;font:500 min(24vh,38vw,230px)/1 var(--df),Astra,Arial;letter-spacing:-.03em;color:#23251e}
+#ld .nm div{transform:translateY(calc(var(--load)*-94.7368%));transform:translateY(calc(round(var(--load)*18,1)*-5.26316%));transition:transform .9s cubic-bezier(.3,.1,.2,1);will-change:transform}#ld b{display:block;font-weight:500;height:1em}
+#ld .ln{position:absolute;left:-60vw;top:-1px;width:120vw;height:3px;background:#2b2c26;transform:scaleX(0);transform-origin:100% 50%}
+.cut #ld .ln{transform:none;opacity:0;transition:transform .38s cubic-bezier(.55,0,.85,.6),opacity .1s .4s}
+.cut #ld .sld{transform:translateX(-130vw);transition:transform .48s cubic-bezier(.6,-.12,.85,.5)}
+.cut #ld .up{transform:translateY(-76%)}.cut #ld .dn{transform:translateY(76%)}.cut #ld .pl{transition:transform .85s cubic-bezier(.75,0,.2,1) .34s}
+@media(max-aspect-ratio:4/5){#ld{--w:88vw}}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}
-.fail #again{display:block}.fail #load{display:none}
+.fail #again{display:block}
 
 #who{display:block;width:100%;height:52px;margin-top:12px;border:0;border-bottom:1.5px solid #eef0e455;border-radius:0;background:none;color:var(--fg);font:500 21px/1 var(--df),Astra,Arial;text-transform:uppercase;text-align:center;outline:none;transition:border-color .25s}#who::placeholder{color:#b0b5a0;opacity:1;font:400 17px Astra,Arial;text-transform:none}#who:focus{border-color:var(--pist)}#who+div{margin-top:12px}
 

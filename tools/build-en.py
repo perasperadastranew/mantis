@@ -4,7 +4,7 @@ import os, re
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 h = open(f'{R}/index.html', encoding='utf-8').read()
 S = 'https://perasperadastranew.github.io/mantis/'
-h = re.sub(r'<!--.*?-->', '', h, flags=re.S).replace('/* пока грузится 3D, виден только первый экран: линия надреза растёт вместе с загрузкой */\n', '')
+h = re.sub(r'<!--.*?-->', '', h, flags=re.S).replace('/* пока грузится 3D, экран закрыт: шаветка раскрывается вместе с загрузкой */\n', '')
 T = [
  ('Продуктовый сайт-концепт складной шаветки Mantis. 3D-модель раскрывается, разрезает экран и разбирается на четыре детали по прокрутке. Буквы можно резать курсором или пальцем, модель можно повернуть и раскрыть вручную. Тёмно-оливковый, бумажный и фисташковый цвета.', 'Product site for Mantis, a folding straight razor concept. As you scroll, the 3D model opens, cuts the screen and comes apart into four pieces.'),
  ('Концепт складной шаветки Mantis. Листай: бритва режет экран, раскрывается, разбирается на детали и бреет пену.', 'Mantis is a folding straight razor concept. Scroll and it cuts the screen, opens, comes apart and shaves the foam.'),

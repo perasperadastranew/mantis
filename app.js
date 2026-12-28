@@ -472,7 +472,7 @@ function trio(b) { const now = performance.now(), dt = clamp((now - trioT) / 100
 
 /* ---------- кадр ---------- */
 const A = $('.a'), B = $('.b'), canvas = $('#gl'), slotA = $('#slotA'), slotB = $('#slotB'), corners = $('.corners'), open = $('#open'), openv = $('#openv');
-const pinA = $('.a .pin'); let passed = false, sy = scrollY, pa = -9, pb = -9, mx = 0, my = 0, tx = 0, ty = 0, intro = calm ? 1 : 0, t0 = 0, dirty = true, hand = 58, yaw = 0, pitch = 0, vyaw = 0, held = false, live = false, handA = 58;
+const pinA = $('.a .pin'); let opened = false, passed = false, sy = scrollY, pa = -9, pb = -9, mx = 0, my = 0, tx = 0, ty = 0, intro = calm ? 1 : 0, t0 = 0, dirty = true, hand = 58, yaw = 0, pitch = 0, vyaw = 0, held = false, live = false, handA = 58;
 function size() {
   const pin = $('.a .pin'); W = pin.clientWidth; H = pin.clientHeight; tall = W / H < .8; bar = tall ? $('#bar').offsetHeight / H : 0; dpr = Math.max(1, Math.min(devicePixelRatio || 1, 2) * quality);
   for (const q of [fx, over]) { q.width = W * dpr; q.height = H * dpr; }
@@ -494,7 +494,7 @@ function tick(now) {
   const a = (sy - A.offsetTop) / H - PRE, b = (sy - B.offsetTop) / H, vel = calm ? 0 : clamp((scrollY - sy) / H, -.6, .6), inA = a < END && !past, n = (sy - N.offsetTop) / H, inB = b > -1.05 && past && sy < B.offsetTop + B.offsetHeight;
   const f = (sy - F.offsetTop) / H, inF = past && !inB && f > -1.05 && b <= -1.05, inN = past && !inB && !inF && sy < F.offsetTop && n > -.35, z = (sy - Z.offsetTop) / H, inZ = past && z >= 0, inS = past && !inB && !inF && !inN && !inZ;
   if (inA) cues('a', a); if (inN) cues('n', n); if (inB) { cues('b', b); trio(b); } if (z > -1) cues('z', z);
-  if (intro < 1) { intro = clamp((now - t0) / 2300); dirty = true; }
+  if (intro < 1 && opened) { intro = clamp((now - t0) / 2300); dirty = true; }
   const px0 = mx, py0 = my; if (!calm) { const g = fine || live ? 1 : .3; mx = lerp(mx, tx * g, .07); my = lerp(my, ty * g, .07); }
   const moved = Math.abs(mx - px0) + Math.abs(my - py0) > .0004;
   if (!held && live && Math.abs(vyaw) > .02) { yaw += vyaw; vyaw *= .94; dirty = true; }
@@ -723,11 +723,16 @@ function metrics() { lineUp(); /* базовая линия и рост проп
 let lastW = 0; let sizeKey = ''; const onSize = () => { const pin = $('.a .pin'), key = [pin.clientWidth, pin.clientHeight, devicePixelRatio].join(); if (key === sizeKey) return; sizeKey = key; /* адресная строка телефона меняет окно, но не сцену: холст не трогаем */ size(); if (sec.clientWidth !== lastW) { lastW = sec.clientWidth; metrics(); layout(); wake(); } slant(); };
 addEventListener('resize', onSize); onSize(); document.fonts.load("500 40px AstraRound", 'MПроведи').catch(() => {}).then(() => { metrics(); layout(); if (name) engrave(); wake(); dirty = true; });
 window.MANTIS = { poster: makePoster, tick, cutStep, jump: v => { scrollTo(0, v); sy = v; dirty = true; intro = 1; }, H: () => H };
-const start = () => { requestAnimationFrame(t => { frame(t); document.documentElement.classList.remove('wait', 'fail'); try { delete sessionStorage.mantis; } catch (e) {} }); };
+/* сначала под загрузкой собираем все шейдеры и рисуем пробные кадры, потом открываем сайт: появление бритвы не с чем делить кадр */
+const wait = ms => new Promise(r => setTimeout(r, ms)), beat = () => new Promise(r => requestAnimationFrame(r));
+const start = async () => { const D = document.documentElement, C = D.classList;
+  if (renderer) try { wet(); await Promise.race([renderer.compileAsync ? renderer.compileAsync(scene, cam) : renderer.compile(scene, cam), wait(4000)]); for (let i = 0; i < 3; i++) { dirty = true; tick(await beat()); } dirty = true; } catch (e) { console.error(e); }
+  try { delete sessionStorage.mantis; } catch (e) {}
+  if (!calm && !C.contains('fail')) { D.style.setProperty('--load', 1); await wait(980); await beat(); C.add('cut'); }
+  C.remove('wait', 'fail'); await wait(calm ? 0 : 380); t0 = await beat(); opened = true; frame(t0); window.MANTIS.ready = true;
+  await wait(1000); C.remove('cut'); $('#ld')?.remove(); };
 /* старый браузер без распаковки или без WebGL получает кадр вместо модели */
 const flat = () => { renderer = null; document.documentElement.classList.add('nogl'); start(); };
-if (renderer) unpack().catch(() => null).then(geo => { if (!geo) return flat(); build(geo); size(); paintSheet(); dirty = true; window.MANTIS.ready = true; start();
-  /* шейдеры следующих сцен собираем в паузе, чтобы первая встреча с пеной и каплями не дёргала прокрутку */
-  (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { wet(); dirty = true; return renderer.compileAsync ? renderer.compileAsync(scene, cam).catch(() => {}) : renderer.compile(scene, cam); }); });
+if (renderer) unpack().catch(() => null).then(geo => { if (!geo) return flat(); build(geo); size(); paintSheet(); dirty = true; start(); });
 else start();
 }

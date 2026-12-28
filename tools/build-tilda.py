@@ -31,7 +31,7 @@ def page(src, lang):
     return h
 def blocks(name, data):
     s = b64(data); n = -(-len(s) // LIM); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * LIM:(i + 1) * LIM]}</script>' for i in range(n)]
-LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style>
+LOADER = """<style>html,body{background:#b5c492!important}#allrecords{opacity:0}</style>
 <script>
 (function () {
   /* собирает файл из блоков страницы; gz: распаковать */
@@ -50,7 +50,7 @@ LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}
     if (/mode=edit|tilda\\.(ru|cc)\\/page/.test(location.href)) return;
     text(join(document, 'page')).then(function (html) { document.open(); document.write(html); document.close(); return core; })
       .then(function (d) { return Promise.all(['three', 'model', 'bits', 'app'].map(function (n) { return text(join(d, n)) })) })
-      .then(function (a) { grow(.95); a.forEach(run); if (!window.MANTIS) throw Error('не запустилось'); }).catch(function (e) { console.error(e); fail(); }); }
+      .then(function (a) { grow(.95); return a.reduce(function (p, c) { return p.then(function () { run(c); return new Promise(function (r) { setTimeout(r, 30) }) }) }, Promise.resolve()); }).then(function () { if (!window.MANTIS) throw Error('не запустилось'); }).catch(function (e) { console.error(e); fail(); }); }
   if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>"""
