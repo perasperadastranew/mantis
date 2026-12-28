@@ -40,7 +40,7 @@ LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}
     a.sort(function (x, y) { return x.dataset.i - y.dataset.i }); var s = atob(a.map(function (e) { return e.textContent.trim() }).join('')), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
   function text(u) { return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
   var pages = {};
-  function get(slug, step) { return pages[slug] || (pages[slug] = fetch('/' + slug).then(function (r) { if (!r.ok) throw Error(r.status);
+  function get(slug, step) { return pages[slug] || (pages[slug] = fetch('/' + slug + '?v=__VER__').then(function (r) { if (!r.ok) throw Error(r.status);
       var len = __SIZE__[slug] || 1, got = 0, rd = r.body.getReader(), parts = []; return (function next() { return rd.read().then(function (q) { if (q.done) return new Blob(parts).text(); parts.push(q.value); got += q.value.length; if (step) step(Math.min(1, got / len)); return next(); }); })(); })
     .then(function (t) { return new DOMParser().parseFromString(t, 'text/html') }).catch(function (e) { delete pages[slug]; throw e; })); }
   window.MNTS = { media: function (n) { return get('__MEDIA__').then(function (d) { return new Blob([join(d, n)], { type: /mp3$/.test(n) ? 'audio/mpeg' : 'video/mp4' }) }) } };
@@ -57,7 +57,8 @@ LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}
 </script>"""
 core = sum((blocks(n, gz(d if isinstance(d, bytes) else d.encode())) for n, d in (('three', rd(f'{R}/three.min.js')), ('model', rd(f'{R}/model.js')), ('bits', rd(f'{R}/bits.js')), ('app', app))), [])
 media = sum((blocks(n, rd(f'{MED}/{n}', 'rb')) for n in ('sound.mp3', 'clip1.mp4', 'clip2.mp4', 'clip3.mp4')), [])
-LD = LOADER.replace('__SIZE__', json.dumps({P['core']: sum(map(len, core)), P['media']: sum(map(len, media))})).replace('__CORE__', P['core']).replace('__MEDIA__', P['media'])
+import hashlib; VER = hashlib.sha1(''.join(core + media).encode()).hexdigest()[:8]  # новые данные получают новый адрес, старые из кеша не подмешаются
+LD = LOADER.replace('__VER__', VER).replace('__SIZE__', json.dumps({P['core']: sum(map(len, core)), P['media']: sum(map(len, media))})).replace('__CORE__', P['core']).replace('__MEDIA__', P['media'])
 ICO = '<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style><script>document.querySelectorAll("link[rel*=icon]").forEach(function(e){e.remove()});document.head.insertAdjacentHTML("beforeend",\'<link rel="icon" href="'+uri(R+'/media/icon.svg','image/svg+xml')+'">\')</script>'
 def first(b): b[0] = ICO + b[0]; return b
 sets = {P['ru']: first(blocks('page', gz(page(f'{R}/index.html', 'ru').encode()), 78000)) + [LD], P['en']: first(blocks('page', gz(page(f'{R}/en/index.html', 'en').encode()), 78000)) + [LD], P['core']: core, P['media']: media}
