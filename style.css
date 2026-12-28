@@ -186,7 +186,7 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 
 /* загрузка: всё движется через transform, поэтому идёт ровно, даже когда скрипт занят сборкой модели */
 .wait :is(.last,.front,.say,.count,.film,.trio,.corners,.un){visibility:hidden}
-#ld{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:99;display:none;overflow:hidden;--hy:44%;--sl:7.03vw;--w:min(74vw,86vh)}
+#ld{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:99;display:none;overflow:hidden;background:#b5c492;--hy:44%;--sl:7.03vw;--w:min(74vw,86vh)}
 :is(.wait,.cut) #ld{display:block}.fail #ld{display:none}
 #ld .pl{position:absolute;inset:0;background:#b5c492;will-change:transform}
 #ld .up{clip-path:polygon(0 0,100% 0,100% calc(var(--hy) - var(--sl) + 1px),0 calc(var(--hy) + var(--sl) + 1px))}
@@ -199,6 +199,7 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 #ld .nm{position:absolute;left:var(--m);bottom:calc(var(--mb) - .1em);height:1em;overflow:hidden;font:500 min(24vh,38vw,230px)/1 var(--df),Astra,Arial;letter-spacing:-.03em;color:#23251e}
 #ld .nm div{transform:translateY(calc(var(--load)*-94.7368%));transform:translateY(calc(round(var(--load)*18,1)*-5.26316%));transition:transform .9s cubic-bezier(.3,.1,.2,1);will-change:transform}#ld b{display:block;font-weight:500;height:1em}
 #ld .ln{position:absolute;left:-60vw;top:-1px;width:120vw;height:3px;background:#2b2c26;transform:scaleX(0);transform-origin:100% 50%}
+.cut #ld{background:#b5c49200;transition:background 0s .33s}
 .cut #ld .ln{transform:none;opacity:0;transition:transform .38s cubic-bezier(.55,0,.85,.6),opacity .1s .4s}
 .cut #ld .sld{transform:translateX(-130vw);transition:transform .48s cubic-bezier(.6,-.12,.85,.5)}
 .cut #ld .up{transform:translateY(-76%)}.cut #ld .dn{transform:translateY(76%)}.cut #ld .pl{transition:transform .85s cubic-bezier(.75,0,.2,1) .34s}
