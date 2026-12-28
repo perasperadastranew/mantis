@@ -61,5 +61,6 @@ h = re.sub(r'(href|src|poster)="(?=(?:fonts/|media/|style\.css|three\.min|model\
 rest = re.findall(r'[^<>"]*[А-Яа-яЁё][^<>"]*', h.replace('Русская версия', ''))
 if rest: raise SystemExit(f'осталась кириллица: {rest}')
 os.makedirs(f'{R}/en', exist_ok=True)
+h = h.replace('<script src="cut.js">', '<script src="../cut.js">')
 open(f'{R}/en/index.html', 'w', encoding='utf-8').write(re.sub(r'\n\s*\n+', '\n', h))
 print('en/index.html готов')
