@@ -84,7 +84,7 @@
     var W = box.clientWidth, H = box.clientHeight, o = cv.transferControlToOffscreen(); w = new Worker(URL.createObjectURL(new Blob(['(' + work + ')()'], { type: 'text/javascript' })));
     w.onerror = off; w.onmessage = function (e) { if (e.data == 'up') up = true; else if (on[e.data]) on[e.data]() };
     w.postMessage({ cv: o, W: W, H: H, D: Math.min(2, devicePixelRatio || 1), fs: parseFloat(getComputedStyle(document.querySelector('#up .word')).fontSize), full: full }, [o]);
-    setTimeout(function () { if (!up && !document.hidden) off() }, 1200);
+    /* страница могла быть занята и не прочитать ответ потока, поэтому проверяем в два шага */ setTimeout(function () { setTimeout(function () { if (!up && !document.hidden) off() }, 700) }, 1500);
     var mv = function (e) { if (w) w.postMessage({ x: e.clientX, y: e.clientY, dn: e.type == 'pointerdown' }) }; box.addEventListener('pointermove', mv); box.addEventListener('pointerdown', mv);
   } catch (e) { off() }
 })();
