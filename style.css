@@ -287,3 +287,21 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 @media(max-width:379px){:root{--nl:calc(17px*1.32*4)}}
 @media(max-width:760px) and (max-height:690px){.pair s{display:inline;margin:0 .5em 0 0}}
 @media(max-width:760px){:lang(en) .cap.foc{font-size:calc(7.8vw*var(--z))}:lang(en) :is(.h2c,.n3){--nl:calc(17px*1.32*4)}}
+
+/* компьютер: у всех текстов справа одна вертикаль, внутри выравнивание по левому краю */
+.note{text-wrap:balance}
+@media(min-width:761px){
+:root{--rc:62%}
+.n0,.n1,.n5,.n6,.n7,.n8,.cap,.capn{left:var(--rc);right:var(--m);text-align:left}
+.note{max-width:21em}
+.cap{font-size:calc(clamp(28px,4vw,80px)*var(--z))}.cap .sl{margin-left:0}
+.parts [data-p=Bush],.parts [data-p=Body]{left:var(--rc);right:auto}
+.pair p{width:calc(38vw - var(--m));text-wrap:balance}
+}
+.parts dd{text-wrap:balance}.n4{text-wrap:wrap}
+@media(min-width:761px){:lang(en) .cap.foc{font-size:calc(clamp(24px,3.3vw,66px)*var(--z))}}
+@media(min-width:761px) and (max-width:1100px){.capn{height:calc(17px*1.32*3)}.cap:has(+.capn){bottom:calc(var(--mb) + 17px*1.32*3 + 14px)}}
+@media(min-width:761px) and (max-width:1000px){.parts .d{display:none}}
+:lang(en) .n4{text-wrap:balance}
+.big{padding-left:var(--m);padding-right:var(--m)}.big .sl{margin:0}
+@media(max-width:760px){.big{font-size:var(--hs)}}
