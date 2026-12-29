@@ -19,6 +19,7 @@
     var k = [{ offset: 0, opacity: 0, transform: fn(t0) }], i, life = T; if (t0 > 0) k.push({ offset: t0 / life, opacity: 0, transform: fn(t0) }); else k = [];
     for (i = 0; i <= n; i++) { var t = t0 + (t1 - t0) * i / n; k.push({ offset: t / life, opacity: 1, transform: fn(t) }) }
     k.push({ offset: t1 / life, opacity: 0, transform: fn(t1) }, { offset: 1, opacity: 0, transform: fn(t1) });
+    e.style.opacity = 0; /* вне дорожки и после отмены заготовка не видна */
     var a = e.animate(k, { duration: life * 1000, delay: delay * 1000, iterations: Infinity, fill: 'both', easing: 'linear' }); live.push({ a: a, d: delay, w: wave }); return a;
   }
   function pose(x0, y0, vx, vy, a0, va, t) { return [x0 + vx * t, y0 + vy * t + G * t * t / 2, a0 + va * t] }
