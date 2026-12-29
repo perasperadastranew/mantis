@@ -12,7 +12,7 @@ T = [
  ('Mantis — складная шаветка', 'Mantis, a folding razor'),
  ('Сразу к модели', 'Skip to the model'), ('MNTS, в начало', 'MNTS, back to start'), ('aria-label="Разделы"', 'aria-label="Sections"'),
  ('Жест', 'Gesture'), ('Устройство', 'Parts'), ('data-t="Срез">Срез<', 'data-t="Slice">Slice<'), ('data-t="Модель">Модель<', 'data-t="Model">Model<'), ('aria-label="Модель"', 'aria-label="Model"'),
- ('aria-label="Звук"', 'aria-label="Sound"'), ('data-t="Кейс">Кейс<', 'data-t="Case">Case<'),
+ ('aria-label="Звук"', 'aria-label="Sound"'), ('data-t="Заказать">Заказать<', 'data-t="Order">Order<'),
  ('Один жест,', 'One gesture,'), ('>и&nbsp;форма<', '>and the shape<'), ('>меняется<', '>changes<'),
  ('Сложенная Mantis умещается в&nbsp;137&nbsp;мм. Раскрытая вытягивается до&nbsp;254&nbsp;мм, почти вдвое.', 'Folded, Mantis fits into 137&nbsp;mm. Open, it&nbsp;stretches to&nbsp;254&nbsp;mm, almost twice as long.'),
  ('Складная шаветка.<br>Форма взята у&nbsp;передней лапы богомола.', 'A folding straight razor.<br>Shaped after a mantis foreleg.'),
@@ -48,8 +48,11 @@ T = [
  ('>Гравировка</label>', '>Engraving</label>'), ('Твоё имя', 'Your name'), ('Потяни модель, чтобы повернуть', 'Drag the model to turn it'), ('Управлять наклоном', 'Control by tilting'),
  ('Концепт, форма и&nbsp;ролики: Никита&nbsp;Крыщенко. Шорт-лист DPA&nbsp;2026.', 'Concept, form and footage: Nikita&nbsp;Kryshchenko. DPA&nbsp;2026 shortlist.'),
  ('Сайт и&nbsp;3D: Perasperadastra, школа и&nbsp;студия дизайна.', 'Site and 3D: Perasperadastra, design school and&nbsp;studio.'),
- ('Mantis&nbsp;— концепт, купить его нельзя. Размеры сняты с&nbsp;3D-модели.', 'Mantis is a concept and is not for sale. Dimensions are taken from the 3D model.'),
- ('>Наверх<', '>Back to top<'), ('>Смотреть<', '>View the<'), ('>кейс<', '>case<'),
+ ('Mantis&nbsp;— концепт. Партию запустим, когда наберём 300&nbsp;броней. Размеры сняты с&nbsp;3D-модели.', 'Mantis is a concept. We start the first batch at&nbsp;300&nbsp;reservations. Dimensions are taken from the 3D model.'), ('Кейс на&nbsp;Dprofile', 'Case on Dprofile'),
+ ('>Наверх<', '>Back to top<'), ('>Твоя за<', '>Yours for<'), ('Забрать такую за $100', 'Get this one for $100'),
+ ('Бронь Mantis', 'Reserve a Mantis'), ('Гравировка, +$10', 'Engraving, +$10'), ('>В&nbsp;комплекте<', '>In the box<'), ('Бритва и&nbsp;чехол', 'Razor and case'), ('>Раскрытая<', '>Open length<'), ('254&nbsp;мм</dd>', '254&nbsp;mm</dd>'), ('>Бронь<', '>Ticket<'), ('>Гравировка</dt>', '>Engraving</dt>'), ('Без имени', 'No name'),
+ ('Это концепт. Запустим первую партию, когда наберём 300&nbsp;броней. Сейчас платить не&nbsp;нужно.', 'This is a concept. We start the first batch at&nbsp;300&nbsp;reservations. Nothing to&nbsp;pay now.'), ('Забронировать', 'Reserve'), ('>Талон<', '>Your ticket<'), ('>отрезан<', '>is cut<'),
+ ('Осталось отправить его нам. Сообщение уже составлено, нажми «Отправить» в&nbsp;Telegram.', 'Now send it to us. The message is written, just press Send in&nbsp;Telegram.'), ('Открыть Telegram', 'Open Telegram'), ('Сохранить талон', 'Save the ticket'),
  ('Плакат из твоих срезов', 'A poster made of your cuts'), ('Плакат: разрезанная надпись, бритва Mantis и число срезов', 'Poster: cut lettering, the Mantis razor and the number of cuts'), ('Впиши имя', 'Add a name'), ('Имя на плакате', 'Name on the poster'), ('Сохранить', 'Save'), ('Закрыть', 'Close'),
 ]
 h = h.replace('<html lang="ru">', '<html lang="en">').replace('href="en/index.html" lang="en" hreflang="en" title="English version">EN<', 'href="../index.html" lang="ru" hreflang="ru" title="Русская версия">RU<')

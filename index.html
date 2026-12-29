@@ -40,7 +40,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
   </nav>
   <a class="lang" href="en/index.html" lang="en" hreflang="en" title="English version">EN</a>
   <button id="snd" aria-pressed="false" aria-label="Звук"><i></i><i></i><i></i><i></i></button>
-  <a class="btn out" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span data-t="Кейс">Кейс</span></a>
+  <a class="btn out" href="#order" data-order><span data-t="Заказать">Заказать</span></a>
 </header>
 <!-- загрузка: угол раскрытия и есть процент, на 180° бритва встаёт в линию и разрезает экран -->
 <div id="ld" aria-hidden="true">
@@ -163,6 +163,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
       </fieldset>
       <label for="eng">Гравировка</label>
       <input id="eng" type="text" maxlength="12" placeholder="Твоё имя" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <a class="btn" id="take" href="#order" data-order><span data-t="Забрать такую за $100">Забрать такую за $100</span></a>
       <p id="hint">Потяни модель, чтобы повернуть</p>
       <button class="btn" id="tilt" hidden><span data-t="Управлять наклоном">Управлять наклоном</span></button>
     </div>
@@ -177,10 +178,10 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
       <div class="cred" data-r="1.5 1.8 9 10">
         <p>Концепт, форма и&nbsp;ролики: Никита&nbsp;Крыщенко. Шорт-лист DPA&nbsp;2026.</p>
         <p>Сайт и&nbsp;3D: Perasperadastra, школа и&nbsp;студия дизайна.</p>
-        <p>Mantis&nbsp;— концепт, купить его нельзя. Размеры сняты с&nbsp;3D-модели.</p>
-        <a href="#start" data-go="0">Наверх</a>
+        <p>Mantis&nbsp;— концепт. Партию запустим, когда наберём 300&nbsp;броней. Размеры сняты с&nbsp;3D-модели.</p>
+        <div><a href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki">Кейс на&nbsp;Dprofile</a><a href="#start" data-go="0">Наверх</a></div>
       </div>
-      <a class="fin" data-r="1.2 1.6 9 10" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sl">Смотреть</span><span class="sl">кейс</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
+      <a class="fin" data-r="1.2 1.6 9 10" href="#order" data-order><span class="sl">Твоя за</span><span class="sl">$100</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
     </div>
     <div class="gone" aria-hidden="true"><b><span>Man</span><span>tis</span></b></div>
     <div class="slot" id="slotZ"></div>
@@ -190,6 +191,37 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
   <img alt="Плакат: разрезанная надпись, бритва Mantis и число срезов">
   <input id="who" type="text" maxlength="12" placeholder="Впиши имя" aria-label="Имя на плакате" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
   <div><button class="btn" id="save"><span data-t="Сохранить">Сохранить</span></button><button class="btn dark" id="shut"><span data-t="Закрыть">Закрыть</span></button></div>
+</dialog>
+<!-- заказ: весь экран — талон, бритва отрезает корешок по пунктиру -->
+<dialog id="order" aria-label="Бронь Mantis">
+  <div class="tk" id="tkMain">
+    <h2>Mantis</h2>
+    <div class="opts">
+      <fieldset class="hues"><legend>Цвет</legend>
+        <label><input type="radio" name="hue2" value="0" checked><i style="--c:#b5c492"></i><span>Фисташка</span></label>
+        <label><input type="radio" name="hue2" value="1"><i style="--c:#dcd4c2"></i><span>Кость</span></label>
+        <label><input type="radio" name="hue2" value="2"><i style="--c:#8d9389"></i><span>Графит</span></label>
+        <label><input type="radio" name="hue2" value="3"><i style="--c:#e07b52"></i><span>Терракота</span></label>
+      </fieldset>
+      <div class="fld"><label for="oname">Гравировка, +$10</label><input id="oname" type="text" maxlength="12" placeholder="Твоё имя" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
+      <dl><div><dt class="plain">В&nbsp;комплекте</dt><dd>Бритва и&nbsp;чехол</dd></div><div><dt class="plain">Раскрытая</dt><dd>254&nbsp;мм</dd></div></dl>
+    </div>
+  </div>
+  <div class="tk" id="tkStub">
+    <dl><div><dt class="plain">Бронь</dt><dd id="ocode">MNTS</dd></div><div><dt class="plain">Цвет</dt><dd id="ohue">Фисташка</dd></div><div><dt class="plain">Гравировка</dt><dd id="oeng">Без имени</dd></div></dl>
+    <div class="sum"><b class="sl" id="osum" aria-live="polite">$100</b></div>
+    <p>Это концепт. Запустим первую партию, когда наберём 300&nbsp;броней. Сейчас платить не&nbsp;нужно.</p>
+    <button class="btn dark" id="otear"><span data-t="Забронировать">Забронировать</span></button>
+  </div>
+  <i id="slitO" aria-hidden="true"></i>
+  <div class="slot" id="slotO"></div>
+  <i id="perf" aria-hidden="true"></i>
+  <div class="got" id="got" inert>
+    <h2><span class="sl">Талон</span><span class="sl">отрезан</span></h2>
+    <p>Осталось отправить его нам. Сообщение уже составлено, нажми «Отправить» в&nbsp;Telegram.</p>
+    <div class="row"><a class="btn" id="otg" href="https://t.me/suchkowww" target="_blank" rel="noopener"><span data-t="Открыть Telegram">Открыть Telegram</span></a><button class="btn dark" id="osave"><span data-t="Сохранить талон">Сохранить талон</span></button></div>
+  </div>
+  <button class="btn dark" id="oshut"><span data-t="Закрыть">Закрыть</span></button>
 </dialog>
 <script src="cut.js"></script>
 <script defer src="three.min.js" onload="grow(.45)" onerror="fail()"></script>

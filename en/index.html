@@ -39,7 +39,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
   </nav>
   <a class="lang" href="../index.html" lang="ru" hreflang="ru" title="Русская версия">RU</a>
   <button id="snd" aria-pressed="false" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
-  <a class="btn out" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span data-t="Case">Case</span></a>
+  <a class="btn out" href="#order" data-order><span data-t="Order">Order</span></a>
 </header>
 <div id="ld" aria-hidden="true">
   <div class="pl up"></div><div class="pl dn"><div class="nm"><div><b>0°</b><b>10°</b><b>20°</b><b>30°</b><b>40°</b><b>50°</b><b>60°</b><b>70°</b><b>80°</b><b>90°</b><b>100°</b><b>110°</b><b>120°</b><b>130°</b><b>140°</b><b>150°</b><b>160°</b><b>170°</b><b>180°</b></div></div></div>
@@ -146,6 +146,7 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
       </fieldset>
       <label for="eng">Engraving</label>
       <input id="eng" type="text" maxlength="12" placeholder="Your name" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      <a class="btn" id="take" href="#order" data-order><span data-t="Get this one for $100">Get this one for $100</span></a>
       <p id="hint">Drag the model to turn it</p>
       <button class="btn" id="tilt" hidden><span data-t="Control by tilting">Control by tilting</span></button>
     </div>
@@ -158,10 +159,10 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
       <div class="cred" data-r="1.5 1.8 9 10">
         <p>Concept, form and footage: Nikita&nbsp;Kryshchenko. DPA&nbsp;2026 shortlist.</p>
         <p>Site and 3D: Perasperadastra, design school and&nbsp;studio.</p>
-        <p>Mantis is a concept and is not for sale. Dimensions are taken from the 3D model.</p>
-        <a href="#start" data-go="0">Back to top</a>
+        <p>Mantis is a concept. We start the first batch at&nbsp;300&nbsp;reservations. Dimensions are taken from the 3D model.</p>
+        <div><a href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki">Case on Dprofile</a><a href="#start" data-go="0">Back to top</a></div>
       </div>
-      <a class="fin" data-r="1.2 1.6 9 10" href="https://dprofile.ru/case/197411/mantis-ai-koncept-savetki"><span class="sl">View the</span><span class="sl">case</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
+      <a class="fin" data-r="1.2 1.6 9 10" href="#order" data-order><span class="sl">Yours for</span><span class="sl">$100</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52 52 8M16 8h36v36"/></svg></a>
     </div>
     <div class="gone" aria-hidden="true"><b><span>Man</span><span>tis</span></b></div>
     <div class="slot" id="slotZ"></div>
@@ -171,6 +172,36 @@ function fail(){try{if(!sessionStorage.mantis){sessionStorage.mantis=1;return lo
   <img alt="Poster: cut lettering, the Mantis razor and the number of cuts">
   <input id="who" type="text" maxlength="12" placeholder="Add a name" aria-label="Name on the poster" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
   <div><button class="btn" id="save"><span data-t="Save">Save</span></button><button class="btn dark" id="shut"><span data-t="Close">Close</span></button></div>
+</dialog>
+<dialog id="order" aria-label="Reserve a Mantis">
+  <div class="tk" id="tkMain">
+    <h2>Mantis</h2>
+    <div class="opts">
+      <fieldset class="hues"><legend>Colour</legend>
+        <label><input type="radio" name="hue2" value="0" checked><i style="--c:#b5c492"></i><span>Pistachio</span></label>
+        <label><input type="radio" name="hue2" value="1"><i style="--c:#dcd4c2"></i><span>Bone</span></label>
+        <label><input type="radio" name="hue2" value="2"><i style="--c:#8d9389"></i><span>Graphite</span></label>
+        <label><input type="radio" name="hue2" value="3"><i style="--c:#e07b52"></i><span>Terracotta</span></label>
+      </fieldset>
+      <div class="fld"><label for="oname">Engraving, +$10</label><input id="oname" type="text" maxlength="12" placeholder="Your name" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
+      <dl><div><dt class="plain">In the box</dt><dd>Razor and case</dd></div><div><dt class="plain">Open length</dt><dd>254&nbsp;mm</dd></div></dl>
+    </div>
+  </div>
+  <div class="tk" id="tkStub">
+    <dl><div><dt class="plain">Ticket</dt><dd id="ocode">MNTS</dd></div><div><dt class="plain">Colour</dt><dd id="ohue">Pistachio</dd></div><div><dt class="plain">Engraving</dt><dd id="oeng">No name</dd></div></dl>
+    <div class="sum"><b class="sl" id="osum" aria-live="polite">$100</b></div>
+    <p>This is a concept. We start the first batch at&nbsp;300&nbsp;reservations. Nothing to&nbsp;pay now.</p>
+    <button class="btn dark" id="otear"><span data-t="Reserve">Reserve</span></button>
+  </div>
+  <i id="slitO" aria-hidden="true"></i>
+  <div class="slot" id="slotO"></div>
+  <i id="perf" aria-hidden="true"></i>
+  <div class="got" id="got" inert>
+    <h2><span class="sl">Your ticket</span><span class="sl">is cut</span></h2>
+    <p>Now send it to us. The message is written, just press Send in&nbsp;Telegram.</p>
+    <div class="row"><a class="btn" id="otg" href="https://t.me/suchkowww" target="_blank" rel="noopener"><span data-t="Open Telegram">Open Telegram</span></a><button class="btn dark" id="osave"><span data-t="Save the ticket">Save the ticket</span></button></div>
+  </div>
+  <button class="btn dark" id="oshut"><span data-t="Close">Close</span></button>
 </dialog>
 <script src="../cut.js"></script>
 <script defer src="../three.min.js" onload="grow(.45)" onerror="fail()"></script>
