@@ -262,3 +262,11 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .got{width:auto;right:var(--m);bottom:auto;top:calc(82px + 17vh)}.got h2{font-size:calc(9.2vw*var(--z))}.got p{margin:10px 0 14px}.torn #tkStub{transform:translateY(72px) rotate(-1.6deg)}.got .row{flex-wrap:nowrap;gap:8px}.got .btn span{padding:0 12px}
 }
 @media(max-width:760px) and (max-height:700px){#order{grid-template-rows:minmax(280px,1fr) auto}#tkStub dl{display:none}#tkStub{padding-top:26px}#tkMain h2{font-size:20vw}}
+
+/* чехол: слово расходится по тому же срезу, что и половины */
+.cs{height:330lvh;z-index:3;margin-top:-1px}.cs .pin{background:var(--pist);color:var(--ink)}.nogl .cs{display:none}
+.cs .bare{font-size:inherit;letter-spacing:0;overflow:hidden}.cs .bare b{position:relative;font-size:calc(min(27.4vw,60lvh)*var(--z));color:transparent}
+.cs .bare b::before,.cs .bare b::after{content:attr(data-t);position:absolute;inset:0;color:var(--ink)}
+.cs .bare b::before{clip-path:polygon(-9% -20%,58% -20%,42% 120%,-9% 120%);transform:translate(calc(var(--o,0)*-62vw),calc(var(--o,0)*9vw))}.cs .bare b::after{clip-path:polygon(57.9% -20%,109% -20%,109% 120%,41.9% 120%);transform:translate(calc(var(--o,0)*62vw),calc(var(--o,0)*-9vw))}
+.n8{right:var(--m);bottom:var(--mb);z-index:2}.n9{left:var(--m);top:112px;max-width:16em;z-index:2}
+@media(max-width:760px){.n8,.n9{left:var(--m);right:var(--m);max-width:21em;font-size:17px}.n9{top:80px}}
