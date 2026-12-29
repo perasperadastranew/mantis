@@ -1,2 +1,0 @@
-/* только то, чем пользуется сайт. Сборка: npm i && npm run three */
-export { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DataUtils, DirectionalLight, Euler, Group, HalfFloatType, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NeutralToneMapping, PMREMGenerator, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Quaternion, RGBAFormat, Raycaster, RedFormat, Scene, ShaderMaterial, ShadowMaterial, VSMShadowMap, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
