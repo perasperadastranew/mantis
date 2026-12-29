@@ -74,7 +74,7 @@ def first(b, src, lang): b[0] = ICO + article(src, lang) + b[0]; return b
 sets = {P['ru']: first(blocks('page', gz(page(f'{R}/index.html', 'ru').encode()), 74000), f'{R}/index.html', 'ru') + [LD], P['en']: first(blocks('page', gz(page(f'{R}/en/index.html', 'en').encode()), 74000), f'{R}/en/index.html', 'en') + [LD], P['core']: core, P['media']: media}
 os.makedirs(OUT, exist_ok=True)
 for slug, bl in sets.items():
-    d = f'{OUT}/{slug}'; os.makedirs(d, exist_ok=True)
+    d = f'{OUT}/{slug}'; os.makedirs(d, exist_ok=True); [os.remove(f"{d}/{x}") for x in os.listdir(d)]
     for i, b in enumerate(bl, 1): open(f'{d}/{i:02d}.txt', 'w', encoding='utf-8').write(b)
     print(slug, len(bl), 'блоков', sum(map(len, bl)) // 1024, 'КБ, самый большой', max(map(len, bl)))
 json.dump({k: v for k, v in sets.items()}, open(f'{OUT}/blocks.json', 'w'), ensure_ascii=False)
