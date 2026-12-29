@@ -75,7 +75,7 @@ a:focus-visible>.sh::before{transform:translate(-.08em,.1em)}a:focus-visible>.sh
 .word span:nth-child(2){animation-delay:.05s}.word span:nth-child(3){animation-delay:.1s}.word span:nth-child(4){animation-delay:.15s}.word span:nth-child(5){animation-delay:.2s}.word span:nth-child(6){animation-delay:.25s}.word span{animation-delay:calc(.45s + var(--i)*.06s)!important}
 @keyframes rise{from{clip-path:polygon(0 100%,100% 78%,100% 100%,0 100%);transform:translateY(.18em)}to{clip-path:polygon(0 -10%,100% -10%,100% 110%,0 110%)}}
 .lead{position:absolute;left:var(--m);top:118px;font-size:clamp(20px,1.75vw,30px);line-height:1.2;letter-spacing:-.022em}
-.half .btn{position:absolute;left:var(--m);top:calc(118px + clamp(20px,1.75vw,30px)*2.4 + 30px)}
+.cue{position:absolute;left:var(--m);top:calc(118px + clamp(20px,1.75vw,30px)*2.85);font-size:clamp(20px,1.75vw,30px);line-height:1.2;letter-spacing:-.022em;color:var(--pist)}.cue::after{content:"";position:absolute;inset:-8px -14px -14px}
 #hush{position:absolute;inset:0;background:#0d0f0a;opacity:0}.still #grain{animation-play-state:paused}
 #glint{position:absolute;left:0;top:0;width:46vw;height:2px;transform-origin:100% 50%;background:linear-gradient(90deg,transparent,#fff);opacity:0}
 .say{position:absolute;left:var(--m);bottom:calc(var(--mb) + 1vh);font-size:calc(clamp(34px,7.4vw,136px)*var(--z));line-height:1.02}
@@ -170,7 +170,7 @@ input[type=range]:focus-visible{outline:none}input[type=range]:focus-visible::-w
 @media(max-width:720px){.nogl .slot{background:url(media/clip3.jpg) 50% 46%/auto 50% no-repeat;-webkit-mask:radial-gradient(48vw 28vh at 50% 48%,#000 55%,transparent 98%);mask:radial-gradient(48vw 28vh at 50% 48%,#000 55%,transparent 98%)}}
 @media(max-width:760px){
 header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo{font-size:18px}
-.lead{top:78px;font-size:18px}.half .btn{top:150px}
+.lead{top:78px;font-size:18px}.cue{top:calc(78px + 18px*2.85);font-size:18px}
 .say{font-size:calc(9.6vw*var(--z));bottom:24%;top:auto}:root{--hs:calc(7.5vw*var(--z))}.pair b{font-size:calc(14.5vw*var(--z))}.pair p{margin:0;position:absolute;left:var(--m);bottom:18px;width:auto;font-size:17px}.pair:last-child p{bottom:calc(18px + var(--bar))}.pair s{display:inline;margin-right:.5em}.un,.ov{padding-bottom:36px}
 .front .head{top:78px}.bare b{font-size:calc(21vw*var(--z))}.acts{gap:6px}.acts .btn span{padding:0 18px}.n1,.n2,.n3{right:var(--m);max-width:none;font-size:17px}.n2,.n3{top:auto;bottom:var(--mb)}.n1{bottom:auto;top:80px;left:var(--m);max-width:21em}
 .count b{font-size:calc(25vw*var(--z))}
@@ -205,10 +205,10 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .cut #ld .up{transform:translateY(-76%)}.cut #ld .dn{transform:translateY(76%)}.cut #ld .pl{transition:transform .85s cubic-bezier(.75,0,.2,1) .34s}
 @media(max-aspect-ratio:4/5){#ld{--w:88vw}}
 /* загрузка «Нарезка», cut.js. Под холстом уже лежит обложка: меню, текст и слово ждут последнего удара */
-#nj{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:98;background:radial-gradient(60% 60% at 55% 42%,#45473a,#2b2c26 75%);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}#nj.open{background:none;pointer-events:none}
-#nj canvas{display:block;width:100%;height:100%}#nj p{position:absolute;left:0;right:0;bottom:calc(var(--mb) + 100lvh - 100svh);text-align:center;color:#b0b5a0;transition:opacity .2s}#nj.open p{opacity:0}
-.nj #ld{display:none!important}.nja .word span{animation:none}.nj header{transition:translate .8s var(--soft)}.nj #up :is(.lead,.btn){transition:opacity .5s,translate .8s var(--soft)}
-.hold header{translate:0 -90px}.hold #up :is(.lead,.btn){opacity:0;translate:0 24px}.holdw .word{visibility:hidden}
+#nj{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:98;background:radial-gradient(60% 60% at 55% 42%,#45473a,#2b2c26 75%);overflow:hidden}#nj.open{background:none;pointer-events:none}
+#nj>div{position:absolute;inset:0}#nj *{pointer-events:none}
+.nj #ld{display:none!important}.nja .word span{animation:none}.nj header{transition:translate .8s var(--soft)}.nj #up :is(.lead,.cue){transition:opacity .5s,translate .8s var(--soft)}
+.hold header{translate:0 -90px}.hold #up :is(.lead,.cue){opacity:0;translate:0 24px}.holdw .word{visibility:hidden}
 /* из кеша всё готово сразу: раскрытие всё равно начинается с нуля */
 @starting-style{#ld .bl{transform:rotate(0deg)}#ld .nm div{transform:translateY(0)}}
 #again{position:absolute;left:50%;top:46%;margin:-26px 0 0 -110px;display:none}#again span{width:220px;padding:0}

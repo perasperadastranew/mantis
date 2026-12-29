@@ -16,7 +16,7 @@ T = [
  ('Один жест,', 'One gesture,'), ('>и&nbsp;форма<', '>and the shape<'), ('>меняется<', '>changes<'),
  ('Сложенная Mantis умещается в&nbsp;137&nbsp;мм. Раскрытая вытягивается до&nbsp;254&nbsp;мм, почти вдвое.', 'Folded, Mantis fits into 137&nbsp;mm. Open, it&nbsp;stretches to&nbsp;254&nbsp;mm, almost twice as long.'),
  ('Складная шаветка.<br>Форма взята у&nbsp;передней лапы богомола.', 'A folding straight razor.<br>Shaped after a mantis foreleg.'),
- ('Раскрыть', 'Open it'), ('Загрузить ещё раз', 'Load again'), ('Трёхмерная модель шаветки Mantis', '3D model of the Mantis razor'),
+ ('Листай, и&nbsp;она раскроется', 'Scroll and it opens'), ('Загрузить ещё раз', 'Load again'), ('Трёхмерная модель шаветки Mantis', '3D model of the Mantis razor'),
  ('Рукоять стоит на&nbsp;месте, движется только лезвие. За&nbsp;полоборота оно встаёт с&nbsp;рукоятью в&nbsp;одну линию.', 'The handle stays still. Only the blade moves, and half a&nbsp;turn brings the two into one line.'),
  ('>Бросок<', '>Strike<'),
  ('Удар лапы богомола длится от&nbsp;60 до&nbsp;290&nbsp;миллисекунд. Лезвие выходит так&nbsp;же коротко: одна дуга вокруг одной оси.', 'A mantis strike lasts 60 to 290&nbsp;milliseconds. The blade comes out just as directly: one arc around one axis.'),
