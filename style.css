@@ -270,3 +270,5 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 .cs .bare b::before{clip-path:polygon(-9% -20%,58% -20%,42% 120%,-9% 120%);transform:translate(calc(var(--o,0)*-62vw),calc(var(--o,0)*9vw))}.cs .bare b::after{clip-path:polygon(57.9% -20%,109% -20%,109% 120%,41.9% 120%);transform:translate(calc(var(--o,0)*62vw),calc(var(--o,0)*-9vw))}
 .n8{right:var(--m);bottom:var(--mb);z-index:2}.n9{left:var(--m);top:112px;max-width:16em;z-index:2}
 @media(max-width:760px){.n8,.n9{left:var(--m);right:var(--m);max-width:21em;font-size:17px}.n9{top:80px}}
+/* на телефоне зерно стоит на месте и не заставляет пересобирать экран */
+@media(pointer:coarse){#grain{animation:none}}
