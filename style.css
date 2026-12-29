@@ -305,3 +305,4 @@ header{top:10px;padding-left:18px}.logo{padding-right:8px}nav{display:none}.logo
 :lang(en) .n4{text-wrap:balance}
 .big{padding-left:var(--m);padding-right:var(--m)}.big .sl{margin:0}
 @media(max-width:760px){.big{font-size:var(--hs)}}
+@media(max-width:760px){.trio{bottom:calc(var(--mb) + var(--nl) + 14px)}.n6,.n7{top:auto;bottom:var(--mb);height:var(--nl);max-width:none}}
