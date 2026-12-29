@@ -501,9 +501,11 @@ function tick(now) {
   if (Math.abs(handA - hand) > .1) { handA = calm ? hand : lerp(handA, hand, .16); dirty = true; }
   engStep(); const alive = inA && intro < 1; if (a === pa && b === pb && !dirty && !moved && !alive) return; dirty = false;
   path();
+  /* ролики грузим с пены и дальше, в том числе если сюда прыгнули через меню */
+  if (!clips && !inA && !inS && !inN) { clips = true; for (const v of [clip, ...pans.map(e => e.firstElementChild)]) { v.preload = 'auto'; v.load(); } }
   if (inA) { if (canvas.parentNode !== slotA) slotA.append(canvas, over); setRange(RA, a); if (!sheet) split(a); }
   else if (inS) { if (canvas.parentNode !== slotS) { slotS.append(canvas, over); kn.y = -90; } rows(n); }
-  else if (inF) { if (!clips) { clips = true; for (const v of [clip, ...pans.map(e => e.firstElementChild)]) { v.preload = 'auto'; v.load(); } } if (canvas.parentNode !== slotF) slotF.append(canvas, over); }
+  else if (inF) { if (canvas.parentNode !== slotF) slotF.append(canvas, over); }
   else if (inN) { if (canvas.parentNode !== slotN) slotN.append(canvas, over); rows(n); }
   else if (inB) { if (canvas.parentNode !== slotB) slotB.append(canvas, over); setRange(RB, b); films(b); corners.style.setProperty('--k', Math.max(1 - step(4.3, 4.85, b), near1).toFixed(3)); const l = b > 4.75 && b < 6.05; if (l !== live) { live = l; B.classList.toggle('live', l); } }
   if (f > -1.1 && f < 3.5) setRange(RF, f);

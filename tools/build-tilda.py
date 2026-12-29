@@ -32,8 +32,7 @@ def page(src, lang):
     return h
 def blocks(name, data, L=LIM):
     s = b64(data); n = -(-len(s) // L); return [f'<script type="text/plain" data-mnts="{name}" data-i="{i}" data-n="{n}">{s[i * L:(i + 1) * L]}</script>' for i in range(n)]
-LOADER = """<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style>
-<script>
+LOADER = """<script>
 (function () {
   /* собирает файл из блоков страницы; gz: распаковать */
   function join(doc, name) { var a = [].slice.call(doc.querySelectorAll('script[data-mnts="' + name + '"]')); if (!a.length || a.length != +a[0].dataset.n) throw Error('блоки ' + name + ': ' + a.length);
@@ -59,9 +58,20 @@ core = sum((blocks(n, gz(d if isinstance(d, bytes) else d.encode())) for n, d in
 media = sum((blocks(n, rd(f'{MED}/{n}', 'rb')) for n in ('sound.mp3', 'clip1.mp4', 'clip2.mp4', 'clip3.mp4')), [])
 import hashlib; VER = hashlib.sha1(''.join(core + media).encode()).hexdigest()[:8]  # новые данные получают новый адрес, старые из кеша не подмешаются
 LD = LOADER.replace('__VER__', VER).replace('__SIZE__', json.dumps({P['core']: sum(map(len, core)), P['media']: sum(map(len, media))})).replace('__CORE__', P['core']).replace('__MEDIA__', P['media'])
-ICO = '<style>html,body{background:#2b2c26!important}#allrecords{opacity:0}</style><script>document.querySelectorAll("link[rel*=icon]").forEach(function(e){e.remove()});document.head.insertAdjacentHTML("beforeend",\'<link rel="icon" href="'+uri(R+'/media/icon.svg','image/svg+xml')+'">\')</script>'
-def first(b): b[0] = ICO + b[0]; return b
-sets = {P['ru']: first(blocks('page', gz(page(f'{R}/index.html', 'ru').encode()), 78000)) + [LD], P['en']: first(blocks('page', gz(page(f'{R}/en/index.html', 'en').encode()), 78000)) + [LD], P['core']: core, P['media']: media}
+ICO = '<style>html,body{background:#2b2c26!important;color:#e9ebe1}</style><script>document.write("<style>#allrecords{opacity:0}</style>");document.querySelectorAll("link[rel*=icon]").forEach(function(e){e.remove()});document.head.insertAdjacentHTML("beforeend",\'<link rel="icon" href="'+uri(R+'/media/icon.svg','image/svg+xml')+'">\')</script>'
+def article(src, lang):
+    """обычный текст страницы для поиска и тех, у кого не работают скрипты; сайт заменяет его собой"""
+    h = rd(src); b = re.sub(r'<!--[\s\S]*?-->|<(script|style|svg)\b[\s\S]*?</\1>', '', h[h.index('<body'):]); b = re.sub(r'<div id="ld"[\s\S]*?</b></div></div></div>', '', b)
+    tx = lambda x: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', x)).strip(); out = []; seen = set()
+    for m in re.finditer(r'<(h1|h2|p|dt|dd)\b([^>]*)>([\s\S]*?)</\1>', b):
+        t = tx(re.sub(r'(<(?:span|small|i|em)[^>]*>\s*(?:У Mantis|У богомола|Mantis|The insect)\s*</\w+>)', r'\1: ', m[3])).replace(' : ', ': '); k = m[1]
+        if k == 'h1': t = 'Mantis'
+        if 'aria-hidden' in m[2] or 'id="hint"' in m[2] or 'class="sr"' in m[2] or not t or t in seen: continue
+        seen.add(t); k = 'h2' if re.search(r'class="(?:cap|big)', m[2]) else {'dt': 'h3', 'dd': 'p'}.get(k, k); out.append((k, t))
+    out.sort(key=lambda q: q[0] != 'h1'); ru = lang == 'ru'
+    return f'<main lang="{"ru" if ru else "en"}">' + ''.join(f'<{k}>{t}</{k}>' for k, t in out) + (f'<p><a href="/{P["en"]}" hreflang="en">English version</a></p>' if ru else f'<p><a href="/{P["ru"]}" hreflang="ru">Русская версия</a></p>') + '</main>'
+def first(b, src, lang): b[0] = ICO + article(src, lang) + b[0]; return b
+sets = {P['ru']: first(blocks('page', gz(page(f'{R}/index.html', 'ru').encode()), 74000), f'{R}/index.html', 'ru') + [LD], P['en']: first(blocks('page', gz(page(f'{R}/en/index.html', 'en').encode()), 74000), f'{R}/en/index.html', 'en') + [LD], P['core']: core, P['media']: media}
 os.makedirs(OUT, exist_ok=True)
 for slug, bl in sets.items():
     d = f'{OUT}/{slug}'; os.makedirs(d, exist_ok=True)
